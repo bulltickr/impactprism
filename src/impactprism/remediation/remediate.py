@@ -24,13 +24,17 @@ _ROLLBACK_LOCKFILES = (
 
 def _capture_mutation_state(repo_dir: str, manifest_path: Path) -> dict[Path, bytes | None]:
     repo = Path(repo_dir).resolve()
-    paths = {manifest_path.resolve()}
-    paths.update(repo / name for name in _ROLLBACK_LOCKFILES)
-    return {path: path.read_bytes() if path.is_file() else None for path in paths}
+    paths = [manifest_path, *(repo / name for name in _ROLLBACK_LOCKFILES)]
+    confined = [patcher.resolve_confined_mutation_path(repo, path) for path in paths]
+    return {path: path.read_bytes() if path.is_file() else None for path in confined}
 
 
-def _restore_mutation_state(state: dict[Path, bytes | None]) -> None:
-    for path, content in state.items():
+def _restore_mutation_state(repo_dir: str, state: dict[Path, bytes | None]) -> None:
+    confined = {
+        patcher.resolve_confined_mutation_path(repo_dir, path): content
+        for path, content in state.items()
+    }
+    for path, content in confined.items():
         if content is None:
             try:
                 path.unlink()
@@ -39,6 +43,17 @@ def _restore_mutation_state(state: dict[Path, bytes | None]) -> None:
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(content)
+
+
+def _restore_or_report(
+    repo_dir: str, state: dict[Path, bytes | None], original_error: BaseException
+) -> None:
+    try:
+        _restore_mutation_state(repo_dir, state)
+    except Exception as rollback_error:
+        raise RemediationError(
+            f"{original_error}; rollback failed: {rollback_error}"
+        ) from original_error
 
 
 def _detect_ecosystem(repo_dir: str) -> str:
@@ -127,13 +142,17 @@ def remediate(
                 scan_before=scan_before,
                 commit_sha=commit_sha,
             )
-    except RemediationError:
+            if not dry_run and not verification.resolved:
+                raise RemediationError(
+                    "remediation verification did not confirm that the finding was resolved"
+                )
+    except RemediationError as exc:
         if not dry_run:
-            _restore_mutation_state(rollback_state)
+            _restore_or_report(repo_dir, rollback_state, exc)
         raise
     except Exception as exc:
         if not dry_run:
-            _restore_mutation_state(rollback_state)
+            _restore_or_report(repo_dir, rollback_state, exc)
         raise RemediationError(f"failed to apply and verify remediation: {exc}") from exc
 
     base_plan = RemediationPlan(

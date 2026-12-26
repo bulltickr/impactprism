@@ -70,6 +70,35 @@ def test_build_manifest_patch_go_appends_require_line(tmp_path):
     assert "require example.com/lib v1.2.3" in patch.after
 
 
+@pytest.mark.parametrize(
+    "ecosystem, package",
+    [
+        ("npm", "bad\nname"),
+        ("npm", "../outside"),
+        ("go", "../outside"),
+        ("go", "example.com/lib\nrequire evil.com/pwn v1.0.0"),
+    ],
+)
+def test_build_manifest_patch_rejects_adversarial_package_names(
+    tmp_path, ecosystem, package
+):
+    if ecosystem == "npm":
+        repo = make_repo(tmp_path, {"name": "demo"})
+        manifest = parse_manifest(repo)
+    else:
+        repo = tmp_path / "repo"
+        write_file(repo, "go.mod", "module example.com/demo\n\ngo 1.22\n")
+        manifest = parse_go_manifest(repo)
+
+    finding = {
+        "finding_type": "UNDECLARED_DIRECT_USE",
+        "package": package,
+        "ecosystem": ecosystem,
+    }
+
+    assert build_manifest_patch(finding, manifest) is None
+
+
 def test_apply_manifest_patch_and_reject_escape(tmp_path):
     repo = make_repo(tmp_path, {"name": "demo"})
     path = repo / "package.json"
@@ -100,6 +129,66 @@ def test_compute_npm_lockfile_patch(tmp_path):
     data = json.loads(patch.after)
     assert data["packages"]["node_modules/new"]["version"] == "1.2.3"
     assert "new" not in data["dependencies"]
+    assert patch.synthetic is False
+
+
+def test_compute_npm_lockfile_patch_marks_empty_version_synthetic(tmp_path):
+    repo = make_repo(
+        tmp_path,
+        {"name": "demo"},
+        json.dumps({"lockfileVersion": 3, "packages": {}}, indent=2) + "\n",
+    )
+    manifest_patch = PatchSpec(
+        path=repo / "package.json",
+        target=PatchTarget.MANIFEST,
+        after="{}\n",
+        package="new",
+        version="",
+    )
+
+    patch = compute_lockfile_patch(repo, manifest_patch, ecosystem="npm")
+
+    assert patch is not None
+    assert patch.synthetic is True
+    assert '"version": "1.0.0"' in patch.after
+
+
+@pytest.mark.parametrize("lockfile, content", [("yarn.lock", "# yarn lockfile v1\n"), ("pnpm-lock.yaml", "lockfileVersion: '6.0'\n\npackages:\n")])
+def test_non_npm_json_fallbacks_are_marked_synthetic(tmp_path, lockfile, content):
+    repo = make_repo(tmp_path, {"name": "demo"})
+    write_file(repo, lockfile, content)
+    manifest_patch = PatchSpec(
+        path=repo / "package.json",
+        target=PatchTarget.MANIFEST,
+        after="{}\n",
+        package="new",
+        version="1.2.3",
+    )
+
+    patch = compute_lockfile_patch(
+        repo, manifest_patch, ecosystem="npm", lockfile=lockfile
+    )
+
+    assert patch is not None
+    assert patch.synthetic is True
+
+
+def test_go_sum_fallback_is_marked_synthetic(tmp_path):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    write_file(repo, "go.sum", "example.com/other v1.0.0 h1:abc\n")
+    manifest_patch = PatchSpec(
+        path=repo / "go.mod",
+        target=PatchTarget.MANIFEST,
+        after="",
+        package="example.com/lib",
+        version="v1.2.3",
+    )
+
+    patch = compute_lockfile_patch(repo, manifest_patch, ecosystem="go")
+
+    assert patch is not None
+    assert patch.synthetic is True
 
 
 @pytest.mark.parametrize("lockfile", ["package-lock.json", "yarn.lock"])

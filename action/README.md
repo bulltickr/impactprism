@@ -48,7 +48,7 @@ jobs:
 
       - name: ImpactPrism dependency-drift scan
         id: impactprism
-        uses: bulltickr/impactprism@v0.4.8
+        uses: bulltickr/impactprism@0d66d19163a2b496fc3b4bd972cce62592430e1a # v0.4.8
         with:
           repo-path: ${{ github.workspace }}
           ecosystem: auto
@@ -59,7 +59,7 @@ jobs:
       # if: always() keeps the upload running even when the gate fails.
       - name: Upload SARIF to code scanning
         if: always()
-        uses: github/codeql-action/upload-sarif@ff2f1c621b7f889edc0d3c761ac2e6a3f8cdb0dd # v4
+        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
         with:
           sarif_file: ${{ steps.impactprism.outputs.sarif-path }}
 
@@ -154,9 +154,10 @@ scanner failure is not a finding and must not be mistaken for a clean result.
 ## Versioning
 
 The workflow examples in this README install the current published action as
-`bulltickr/impactprism@v0.4.8`. Action releases use git tags matching
-`vX.Y.Z`, so pin to a full release tag or a major tag (e.g. `@v0`) in
-consuming workflows. The existing `v0.2.0` tag is historical and remains
+`bulltickr/impactprism@0d66d19163a2b496fc3b4bd972cce62592430e1a # v0.4.8`.
+Action releases use git tags matching
+`vX.Y.Z`; consuming workflows should pin to the full commit SHA shown above.
+The existing `v0.2.0` tag is historical and remains
 unchanged. The package and generated artifacts read their runtime version from
 `src/impactprism/version.py`; the current synchronized release is `v0.4.8`,
 and its release tag matches that value.

@@ -81,6 +81,19 @@ The complete gate is the meaningful local contract. Individual commands are
 feedback tools, not substitutes for it when the change affects shared code or
 public output.
 
+### Quality-tool boundary
+
+The repository does not currently enforce a formatter, linter, static type
+checker, or coverage threshold. That is deliberate: adding one would require a
+bounded configuration, pinned CI dependencies, a baseline review of existing
+findings, and a clear statement of which regressions the tool catches beyond
+the test/conformance/correctness gate. Do not treat the absence of a coverage
+number as an accuracy claim or add a quality tool only to produce a badge.
+Until that separate decision is made, keep Python syntax/import regressions in
+the test suite, use `git diff --check` for whitespace errors, and describe any
+local lint or type checks in the pull request rather than presenting them as a
+repository-wide guarantee.
+
 ## 4. Keep reproductions public and minimal
 
 Use fictional package names and module paths unless a public upstream shape is

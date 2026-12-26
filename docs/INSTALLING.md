@@ -26,12 +26,13 @@ python -m pip install \
 impactprism scan .
 ```
 
-For a reproducible source install, replace the repository URL with a tag or
-commit reference, for example:
+For a reproducible source install, pin the repository to the full commit SHA
+for the release rather than a mutable branch or tag. The `v0.4.8` release tag
+currently resolves to this commit:
 
 ```bash
 python -m pip install \
-  "git+https://github.com/bulltickr/impactprism.git@v0.4.8"
+  "git+https://github.com/bulltickr/impactprism.git@0d66d19163a2b496fc3b4bd972cce62592430e1a"
 ```
 
 ## Use the GitHub Action

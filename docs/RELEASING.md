@@ -4,6 +4,40 @@ ImpactPrism uses a deliberately small release process. A release tag is a
 claim about the exact source tree, so the tag check, tests, conformance
 fixtures, and built artifacts are all part of the release boundary.
 
+## Repository protection checklist
+
+The `main` branch should require pull requests, at least one approving review,
+stale-review dismissal, and the following successful pull-request checks. These
+are the job/check names currently emitted by GitHub Actions:
+
+- `test (3.10)`
+- `test (3.11)`
+- `test (3.12)`
+- `Final wheel smoke test`
+- `provider-neutral (ubuntu-latest)`
+- `provider-neutral (macos-latest)`
+- `provider-neutral (windows-latest)`
+- `composite-action (ubuntu-latest)`
+- `composite-action (macos-latest)`
+- `composite-action (windows-latest)`
+- `offline-bootstrap`
+- `Analyze Python`
+- `Review dependency changes`
+- `cra-check`
+
+The `post-comment` job is deliberately not a merge gate because it needs
+pull-request write permission to publish a report comment. `Pinned real-
+repository compatibility` is a manually dispatched release-evidence job, and
+`Release check` is tag-triggered; neither is a normal pull-request requirement.
+`Scorecard analysis` is scheduled/push security monitoring rather than a
+pull-request gate. Required-check names must be revisited whenever workflow
+job names change, because GitHub treats the names as status-context identities.
+
+The `v*` tag ruleset should prevent deletion and force-updates. Keep the
+rulesets and required-check configuration in GitHub as the system of record;
+this section records the intended maintainer configuration and does not claim
+that the remote rulesets are active.
+
 ## Before tagging
 
 1. Update `CHANGELOG.md` and move the intended entries out of `Unreleased`.

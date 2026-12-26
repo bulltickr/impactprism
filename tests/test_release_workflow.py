@@ -89,15 +89,16 @@ def test_action_manifest_exposes_explicit_bootstrap_modes():
     assert "inputs.install-mode == 'managed'" in raw
     assert "inputs.install-mode == 'offline'" in raw
     assert "PIP_NO_INDEX=1" in raw
-    assert "actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0" in raw
-    assert "actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1" in raw
+    assert "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0" in raw
+    assert "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2" in raw
 
 
 def test_action_readme_tracks_pinned_public_examples():
     raw = (ROOT / "action" / "README.md").read_text(encoding="utf-8")
 
     assert "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1" in raw
-    assert "github/codeql-action/upload-sarif@ff2f1c621b7f889edc0d3c761ac2e6a3f8cdb0dd # v4" in raw
+    assert "bulltickr/impactprism@0d66d19163a2b496fc3b4bd972cce62592430e1a # v0.4.8" in raw
+    assert "github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3" in raw
 
 
 def test_action_manifest_exposes_common_scan_controls_and_safe_upload_path():
@@ -111,3 +112,28 @@ def test_action_manifest_exposes_common_scan_controls_and_safe_upload_path():
 
 def test_pypi_publishing_workflow_is_removed():
     assert not (ROOT / ".github" / "workflows" / "publish.yml").exists()
+
+
+def test_releasing_docs_record_the_current_required_pr_checks():
+    raw = (ROOT / "docs" / "RELEASING.md").read_text(encoding="utf-8")
+
+    for check in (
+        "test (3.10)",
+        "test (3.11)",
+        "test (3.12)",
+        "Final wheel smoke test",
+        "provider-neutral (ubuntu-latest)",
+        "provider-neutral (macos-latest)",
+        "provider-neutral (windows-latest)",
+        "composite-action (ubuntu-latest)",
+        "composite-action (macos-latest)",
+        "composite-action (windows-latest)",
+        "offline-bootstrap",
+        "Analyze Python",
+        "Review dependency changes",
+        "cra-check",
+    ):
+        assert f"`{check}`" in raw
+
+    assert "post-comment` job is deliberately not a merge gate" in raw
+    assert "remote rulesets are active" in raw

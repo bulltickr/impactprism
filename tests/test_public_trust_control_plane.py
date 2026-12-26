@@ -53,13 +53,40 @@ def test_release_metadata_surfaces_are_explicit_and_synchronized():
     assert '"private": true' in npm_marker
 
 
+def test_current_release_identity_is_consistent_across_public_surfaces():
+    current_version = PUBLISHED_COMPATIBILITY_VERSION
+    current_tag = f"v{current_version}"
+    surfaces = {
+        ROOT / "README.md": current_tag,
+        ROOT / "action" / "README.md": current_tag,
+        ROOT / "docs" / "GETTING_STARTED.md": current_tag,
+        ROOT / "docs" / "INSTALLING.md": current_tag,
+        ROOT / "docs" / "RELEASING.md": current_tag,
+        ROOT / "docs" / "TRUST_AND_VERIFICATION.md": current_tag,
+        ROOT / "docs" / "COMPATIBILITY_REPORT.md": current_tag,
+        ROOT / "docs" / "COMPATIBILITY_COVERAGE.md": current_tag,
+        ROOT / "CHANGELOG.md": f"## {current_version}",
+    }
+
+    for path, marker in surfaces.items():
+        assert marker in path.read_text(encoding="utf-8"), path
+
+
 def test_action_readme_tracks_the_current_published_release():
     raw = (ROOT / "action" / "README.md").read_text(encoding="utf-8")
 
-    assert "bulltickr/impactprism@v0.4.8" in raw
+    assert "bulltickr/impactprism@0d66d19163a2b496fc3b4bd972cce62592430e1a # v0.4.8" in raw
     assert "current synchronized release is `v0.4.8`" in raw
     assert "bulltickr/impactprism@v0.4.7" not in raw
     assert "current synchronized release is `v0.4.7`" not in raw
+
+
+def test_installing_docs_use_an_immutable_source_reference():
+    raw = (ROOT / "docs" / "INSTALLING.md").read_text(encoding="utf-8")
+
+    assert "git+https://github.com/bulltickr/impactprism.git@0d66d19163a2b496fc3b4bd972cce62592430e1a" in raw
+    assert "git+https://github.com/bulltickr/impactprism.git@v0.4.8" not in raw
+    assert "rather than a mutable branch or tag" in raw
 
 
 def test_contributor_path_is_public_and_actionable():
@@ -80,6 +107,17 @@ def test_contributor_path_is_public_and_actionable():
     assert "docs/CONTRIBUTOR_QUICKSTART.md" in contributing
     assert "Public-data review completed" in pr_template
     assert "Compatibility, limitation, and migration impact" in pr_template
+
+
+def test_contributor_docs_bound_quality_tool_claims():
+    raw = (ROOT / "docs" / "CONTRIBUTOR_QUICKSTART.md").read_text(
+        encoding="utf-8"
+    )
+
+    assert "does not currently enforce a formatter, linter" in raw
+    assert "absence of a coverage" in raw
+    assert "number as an accuracy claim" in raw
+    assert "git diff --check" in raw
 
 
 def test_expanded_compatibility_coverage_links_the_durable_release_result():
@@ -111,7 +149,7 @@ def test_dependency_review_is_read_only_and_immutably_pinned():
     assert "pull_request:" in raw
     assert "contents: read" in raw
     assert "contents: write" not in raw
-    assert "actions/dependency-review-action@2031cfc080254a8a887f58cffee85186f0e49e48 # v4.9.0" in raw
+    assert "actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294 # v5.0.0" in raw
     assert "fail-on-severity: high" in raw
 
 
@@ -120,8 +158,8 @@ def test_scorecard_publishes_sarif_with_minimal_explicit_permissions():
 
     assert "permissions:\n  contents: read" in raw
     assert "permissions: read-all" not in raw
-    assert "ossf/scorecard-action@2d1146689b8cda280b9bc96326124645441f03bc # v2.4.4" in raw
-    assert "github/codeql-action/upload-sarif@ff2f1c621b7f889edc0d3c761ac2e6a3f8cdb0dd # v4" in raw
+    assert "ossf/scorecard-action@fa7117db83c52d787ae5a89f350999701505d78e # v2.5.0" in raw
+    assert "github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3" in raw
     assert "publish_results: true" in raw
     assert "id-token: write" in raw
     assert "security-events: write" in raw

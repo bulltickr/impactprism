@@ -143,7 +143,7 @@ Add ImpactPrism to your pull requests in four lines:
 
 ```yaml
 - name: ImpactPrism scan
-  uses: bulltickr/impactprism@v0.4.8
+  uses: bulltickr/impactprism@0d66d19163a2b496fc3b4bd972cce62592430e1a # v0.4.8
   with:
     repo-path: ${{ github.workspace }}
     fail-on: finding
@@ -263,6 +263,7 @@ impactprism analyze <repo_dir> [--exclude PAT] [--root PATH] [--sbom PATH] [--re
 impactprism evidence <scan_report> [--markdown PATH] [--json PATH] [--stdout]
 impactprism diff <current_report> <baseline_report> [--json]
 impactprism clauses [path]
+impactprism remediate <repo_dir> [FINDING_JSON | --finding PATH] [--ecosystem auto|npm|python|go] [--dry-run | --apply] [--offline] [--json]
 ```
 
 | Subcommand | Arguments | Flags |
@@ -273,8 +274,21 @@ impactprism clauses [path]
 | `analyze` | `<repo_dir>` — repository to analyze | `--exclude PAT` (repeatable), `--root PATH` (repeatable for npm/pnpm package or Go module roots), `--sbom PATH`, `--report PATH`, `--json` |
 | `evidence` | `<scan_report>` — report JSON | `--markdown PATH` (default `evidence.md`), `--json PATH` (default `evidence.json`), `--stdout` |
 | `clauses` | `[path]` — optional clause-map YAML | — |
+| `remediate` | `<repo_dir>` and one finding JSON path, supplied positionally as `FINDING_JSON` or with `--finding PATH` | `--ecosystem auto|npm|python|go`, `--dry-run` (default), `--apply`, `--offline`, `--no-update-lockfile`, `--no-verify`, `--commit-sha SHA`, `--registry URL`, `--json` |
 
 `--exclude` skips directories by name or repository-relative prefix (defaults: `tests`, `fixtures`, `demo`, `node_modules`, `build`, `dist`, `.git`, `.cache`, `coverage`, `public`). A basename such as `testdata` matches everywhere; a prefix such as `cmd/fiximports/testdata` matches only that tree. `impactprism scan` runs analyze + evidence in one shot; `python -m impactprism` is equivalent.
+
+`remediate` produces a proposed plan without changing the repository by default.
+Review that plan before opting into repository changes with `--apply`.
+`--no-verify` skips the post-apply analyzer check; it does not make the apply
+operation read-only and removes the automatic rollback trigger for an
+unresolved finding. On an apply exception, rollback restores the manifest and
+known root lockfiles (`package-lock.json`, `npm-shrinkwrap.json`, `yarn.lock`,
+`pnpm-lock.yaml`, and `go.sum`). It does not promise to undo arbitrary package
+manager side effects such as `node_modules` or other generated metadata.
+Apply rejects symlinked mutation targets and refuses synthetic lockfile fallback
+values; use the dry-run plan or rerun the project package manager when a real
+resolved lockfile is required.
 
 For npm/pnpm monorepos, `--root apps/web --root packages/shared` selects literal
 package directories containing `package.json`. For Go workspaces or

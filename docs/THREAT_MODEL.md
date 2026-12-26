@@ -30,6 +30,26 @@
 - Plan-only remediation by default and rollback on apply failure
 - Legal-scope disclaimers in evidence output
 
+## Maintainer review notes
+
+- CLI remediation is plan-only by default. Apply targets are confined to the
+  selected repository; traversal and symlink components are rejected before
+  mutation or rollback.
+- Remediation subprocesses use argument arrays with `shell=False`, bounded
+  timeouts, npm-family `--ignore-scripts`, and explicit offline/registry
+  settings. A package-manager process is allowed to change more than the
+  known manifest and root lockfiles; those side effects are not transactional.
+- Deterministic lockfile fallbacks carry explicit synthetic provenance. Apply
+  refuses synthetic versions or integrity values; dry-run output can still be
+  reviewed.
+- The CRA workflow analyzes a pull-request checkout with a trusted scanner,
+  keeps the scan job read-only, bounds evidence before artifact/comment use,
+  and uses a separate narrowly scoped comment job. Evidence remains
+  untrusted content and can affect comment presentation.
+- Release publication is isolated to a manual workflow with tag validation,
+  checksums, attestations, immutable action pins, and job-scoped write
+  permissions.
+
 ## Out of scope
 
 ImpactPrism does not currently prove runtime reachability, detect every build
