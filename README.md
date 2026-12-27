@@ -249,6 +249,9 @@ ImpactPrism is not a vulnerability scanner. Trivy and Dependency-Check tell you 
 |---------|---|---|---|
 | `scan` / `analyze` | Clean — no supported findings or scanner diagnostics | Any supported finding is present | Error (bad path, unsupported input, or scanner error) |
 | `evidence` / `clauses` | Success | — | Error (missing/invalid input, invalid clause map) |
+| `doctor` | Repository/runtime checks pass | A readiness check reports a failure | — |
+| `diff` | No new findings in the comparison | New findings are present | Invalid report input |
+| `remediate` | Plan or apply completed successfully | A supported remediation could not be completed | Invalid finding input or command arguments |
 
 When `scan` or `analyze` is called with `--json`, a bad path or unsupported
 input writes a machine-readable error envelope to stdout with `error.kind`
