@@ -14,8 +14,8 @@ repository’s tracked `.gitignore`.
 The local maintenance candidate is committed on
 `codex/alias-security-hardening`; the hardening baseline is `25fa3be`
 (`Harden remediation and release governance`), followed by the roadmap/release
-records, the stale-finding guard at `e26a6a7`, and the runner-floor policy at
-`72157fb`. It has not been
+records, the stale-finding guard at `e26a6a7`, the runner-floor policy at
+`72157fb`, and CI-consumer guidance at `a3ba65f`. It has not been
 pushed or opened as a pull request. The previously verified local gate is 541
 passing tests, provider-neutral conformance/correctness and
 Action smoke checks, release metadata/artifact/checksum checks, an installed
@@ -36,7 +36,7 @@ its `ubuntu-latest` workflow.
 
 The full suite was subsequently rerun in a temporary environment with the
 source tree explicitly on `PYTHONPATH` and the required cached dependencies:
-543 tests passed in 23.14 seconds. The checked-in `.venv` still points at a
+544 tests passed in 20.94 seconds. The checked-in `.venv` still points at a
 removed Windows Store interpreter, so the temporary invocation is the
 reproducible verification command for this work block.
 
@@ -108,7 +108,9 @@ describes the provenance model already used by the release workflow.
   accuracy benchmark. Independent maintainer review and additional materially
   different shapes remain valuable before making any coverage claim.
 - The first-five-minutes path can be made more explicit for CI users, JSON/SARIF
-  consumers, unsupported boundaries, and self-hosted runners.
+-  consumers, unsupported boundaries, and self-hosted runners. Exit-code,
+  JSON/evidence-file, schema, and CLI-versus-Action SARIF guidance is now
+  explicit; unsupported-boundary and self-hosted-runner guidance remains.
 - Maintainer capacity and external review are still thin; project maturity
   claims should remain conservative until independent users exercise the tool.
 
