@@ -153,6 +153,16 @@ def test_dependency_review_is_read_only_and_immutably_pinned():
     assert "fail-on-severity: high" in raw
 
 
+def test_dependency_review_runner_requirement_is_documented():
+    policy = (ROOT / "docs" / "DEPENDENCY_POLICY.md").read_text(encoding="utf-8")
+    workflow = (WORKFLOWS / "dependency-review.yml").read_text(encoding="utf-8")
+
+    assert "actions/dependency-review-action` v5.0.0" in policy
+    assert "Actions Runner v2.327.1 or newer" in policy
+    assert "`ubuntu-latest`" in policy
+    assert "runs-on: ubuntu-latest" in workflow
+
+
 def test_scorecard_publishes_sarif_with_minimal_explicit_permissions():
     raw = (WORKFLOWS / "scorecard.yml").read_text(encoding="utf-8")
 
