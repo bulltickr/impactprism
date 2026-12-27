@@ -9,6 +9,29 @@ operating model. Private commercial strategy is intentionally not described
 here; local-only material belongs under `.private/`, which is excluded by the
 repository’s tracked `.gitignore`.
 
+## Current execution checkpoint
+
+The local maintenance candidate is committed on
+`codex/alias-security-hardening` as `25fa3be` (`Harden remediation and release
+governance`). It has not been pushed or opened as a pull request. The verified
+local gate is 541 passing tests, provider-neutral conformance/correctness and
+Action smoke checks, release metadata/artifact/checksum checks, an installed
+wheel smoke test, and a clean `git diff --check`.
+
+Completed locally in this work block: the overlapping action-pin updates and
+strict full-SHA assertions, remediation path/symlink/rollback/fallback safety
+coverage, public release-identity consistency checks, documented required PR
+checks, immutable source-install guidance, and the bounded quality-tool
+policy. The ten-case compatibility corpus remains a pinned regression contract
+with `accuracy_claim: false`.
+
+Still externally gated: push this branch, open the draft PR, inspect fresh
+GitHub checks, coordinate the overlapping Dependabot PRs, and configure the
+`main`/`v*` repository rulesets. Still locally unfinished after that gate are
+the draft-first release rehearsal and the evidence-based external buyer/
+compatibility validation loop. This checkpoint does not claim that any remote
+ruleset, PR, release, or buyer evidence exists.
+
 ## Decision
 
 The next major chunk should be **release governance plus external validation**.
