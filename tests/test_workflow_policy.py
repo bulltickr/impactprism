@@ -152,7 +152,11 @@ def test_cra_dependencies_never_come_from_the_pull_request_checkout():
         for block in _step_blocks(raw)
         if "name: Install scanner from trusted base metadata" in block
     )
+    assert "working-directory: scanner" in install
     assert "../pr/.github/requirements-ci.txt" not in install
+    assert "${{ github.workspace }}/pr" not in install
+    assert "github.event.pull_request.head.sha" not in install
+    assert "/pr/" not in install
     assert "if test -f .github/requirements-ci.txt" in install
     assert "pip install --require-hashes -r .github/requirements-ci.txt" in install
     assert "python -m pip install ." in install

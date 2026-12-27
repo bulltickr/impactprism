@@ -136,7 +136,7 @@ The next major chunk should be **release governance plus external validation**.
 ImpactPrism already has a substantial technical foundation: offline scanning,
 cross-ecosystem analysis for npm/Python/Go, structured findings, SBOM and SARIF
 output, a provider-neutral Action, compatibility evidence, sanitized
-reproduction intake, and a 515-test local verification gate. The highest-value
+reproduction intake, and a 551-test local verification gate. The highest-value
 remaining work is therefore not another broad parser. It is proving that the
 existing contract is trustworthy, repeatable, easy to adopt, and responsive to
 real repository shapes.
