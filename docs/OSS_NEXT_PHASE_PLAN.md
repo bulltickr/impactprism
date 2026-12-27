@@ -87,22 +87,23 @@ attestation and uploaded compatibility assets, and confirm the immutable
 published-release guard on a rerun.
 
 The draft-first PR rehearsal is now externally verified at
-`https://github.com/bulltickr/impactprism/pull/78`, head `5e198da`. Fresh CI,
-CodeQL, CRA check, dependency review, and Action smoke all passed on this
-head. The CRA
-workflow needed a small compatibility fix because the trusted base checkout
-predated the hash-locked CI requirements file; the analyzer remains on the
-trusted base checkout and the fix is covered by workflow-policy regression
-tests. The release workflow now names `dist/SHA256SUMS` explicitly in its
-upload command, with release-workflow regression coverage. The overlapping
-Dependabot PRs remain open and untouched. No merge,
-ruleset change, tag, release, or buyer contact occurred.
+`https://github.com/bulltickr/impactprism/pull/78`, head
+`d3324acc3a3f6e95ca0dc2822ea5236ec5e83bb6`. Fresh CI, CodeQL, CRA check,
+dependency review, and Action smoke all passed on this head. The CRA workflow
+now never installs dependency metadata from the pull-request checkout: it uses
+the base lock when present and falls back to the base `pyproject.toml` for old
+base refs. The analyzer source comes from the base checkout, but third-party
+dependencies remain executable CI inputs and are not a proof of scanner trust;
+workflow-policy regression tests cover this boundary. The release workflow now
+names `dist/SHA256SUMS` explicitly in its upload command, with release-workflow
+regression coverage. The overlapping Dependabot PRs remain open and
+untouched. No merge, ruleset change, tag, release, or buyer contact occurred.
 
 ## Remote PR recheck
 
 On 2026-12-27, GitHub access was restored and the repository was rechecked.
 The remote `codex/alias-security-hardening` branch now points to
-`5e198da4cbbdee66fed7fc0e95c65c1501331024`, and draft PR #78 targets `main`
+`d3324acc3a3f6e95ca0dc2822ea5236ec5e83bb6`, and draft PR #78 targets `main`
 with that same head. The nine open Dependabot PRs remain
 mergeable, but their existing check history is not a coordinated release
 signal: #77 and #76 each show eight failed/cancelled checks, #75 and #65 each
@@ -159,8 +160,10 @@ describes the provenance model already used by the release workflow.
   releases.
 - Security policy, support routing, contribution guidance, public compatibility
   evidence, and sanitized reproduction review are present.
-- CI dependencies are hash-locked and the GitHub CI, CodeQL, and Action smoke
-  checks pass on the current hardening branch.
+- CI, release, and Action dependencies are hash-locked; the CRA workflow uses
+  only base-ref dependency metadata and never a PR-controlled requirements
+  file. GitHub CI, CodeQL, CRA, dependency review, and Action smoke pass on the
+  current hardening branch.
 
 ### Evidence gaps to close
 
