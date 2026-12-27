@@ -171,8 +171,9 @@ describes the provenance model already used by the release workflow.
 
 ### Evidence gaps to close
 
-- `main` still needs repository-owner rulesets for pull requests, required
-  checks, review approval, and protected `v*` tags.
+- The live `main` and `v*` rulesets are active and protect branch/tag
+  mechanics; `main` still has zero required approvals and no Code Owner review,
+  so the review-strength exit gate is not complete.
 - A public-documentation consistency pass is still needed: historical benchmark
   versions should be clearly labeled, and the root `package.json` must remain a
   clearly private repository marker rather than a second publishable package.
@@ -193,18 +194,19 @@ describes the provenance model already used by the release workflow.
 
 ## Ordered work packages
 
-### P0 — Merge and lock repository governance
+### P0 — Complete repository governance
 
 Owner actions and code-side work:
 
 1. Merge the current dependency-analysis and CI hardening branch.
-2. Add a `main` ruleset requiring pull requests, at least one approval,
-   dismissal of stale approvals, required green checks, and no direct branch
-   deletion.
-3. Add a `v*` tag ruleset preventing deletion and force-updates.
+2. The active `main` ruleset already requires pull requests, stale-review
+   dismissal, required green checks, resolved threads, squash-only merges, and
+   non-fast-forward protection; increase its required approval count from zero
+   when a second trusted reviewer is available.
+3. The active `v*` tag ruleset already prevents deletion and force-updates.
 4. Add or confirm a second reviewer/Code Owner for security-sensitive and
    release-workflow changes.
-5. Record the exact required-check names in the maintainer documentation.
+5. Keep the exact required-check names in the maintainer documentation.
 
 Exit gate: a normal contribution cannot bypass review or green verification,
 and release tags cannot be silently rewritten.
