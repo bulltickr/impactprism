@@ -50,6 +50,12 @@ the Dependency Review runner floor, and explicit non-support boundaries. The
 focused public-trust suite passed 19 tests and the full suite passed 546 tests
 after this change.
 
+The output-contract follow-up is also now explicit: `docs/OUTPUT_CONTRACT.md`
+records SARIF 2.1.0 and CycloneDX 1.6 adapter versions, and a regression test
+checks that every published JSON schema link exists and that format migrations
+require fixtures, changelog, and migration notes. The focused public-trust
+suite passed 20 tests and the full suite passed 547 tests after this follow-up.
+
 The local portion of the draft-first rehearsal is now recorded: the current
 package passes the tag/version check for `v0.4.8`, rejects a mismatched tag,
 passes exact wheel/sdist validation, and produces a strict `SHA256SUMS`

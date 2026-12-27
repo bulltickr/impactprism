@@ -154,6 +154,22 @@ def test_support_matrix_tracks_runtime_inputs_and_provider_boundaries():
     assert "Python remediation apply is not currently supported" in raw
 
 
+def test_output_contract_covers_all_published_schemas_and_adapter_versions():
+    raw = (ROOT / "docs" / "OUTPUT_CONTRACT.md").read_text(encoding="utf-8")
+    for schema in (
+        "scan-report.schema.json",
+        "evidence-pack.schema.json",
+        "delta.schema.json",
+        "cli-error.schema.json",
+        "doctor.schema.json",
+    ):
+        assert f"schemas/{schema}" in raw
+        assert (ROOT / "docs" / "schemas" / schema).is_file()
+    assert "SARIF `2.1.0`" in raw
+    assert "CycloneDX `1.6`" in raw
+    assert "updated fixtures, a changelog entry" in raw
+
+
 def test_contributor_docs_bound_quality_tool_claims():
     raw = (ROOT / "docs" / "CONTRIBUTOR_QUICKSTART.md").read_text(
         encoding="utf-8"
