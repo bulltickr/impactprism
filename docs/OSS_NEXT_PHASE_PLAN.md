@@ -88,7 +88,7 @@ published-release guard on a rerun.
 
 The draft-first PR rehearsal is now externally verified at
 `https://github.com/bulltickr/impactprism/pull/78`, head
-`d3324acc3a3f6e95ca0dc2822ea5236ec5e83bb6`. Fresh CI, CodeQL, CRA check,
+`633ccbc49f272d508c684c0cc543aeeecd389c9a`. Fresh CI, CodeQL, CRA check,
 dependency review, and Action smoke all passed on this head. The CRA workflow
 now never installs dependency metadata from the pull-request checkout: it uses
 the base lock when present and falls back to the base `pyproject.toml` for old
@@ -103,7 +103,7 @@ untouched. No merge, ruleset change, tag, release, or buyer contact occurred.
 
 On 2026-12-27, GitHub access was restored and the repository was rechecked.
 The remote `codex/alias-security-hardening` branch now points to
-`d3324acc3a3f6e95ca0dc2822ea5236ec5e83bb6`, and draft PR #78 targets `main`
+`633ccbc49f272d508c684c0cc543aeeecd389c9a`, and draft PR #78 targets `main`
 with that same head. The nine open Dependabot PRs remain
 mergeable, but their existing check history is not a coordinated release
 signal: #77 and #76 each show eight failed/cancelled checks, #75 and #65 each
