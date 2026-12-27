@@ -27,9 +27,12 @@ coverage, current-scan validation for stale remediation findings (focused
 remediation suite: 64 passed), public release-identity consistency checks,
 documented required PR checks, immutable source-install guidance, and the
 bounded quality-tool policy. The ten-case compatibility corpus remains a
-pinned regression contract with `accuracy_claim: false`. The Dependency Review
-Action’s v2.327.1 minimum runner requirement is now documented and regression-
-checked against its `ubuntu-latest` workflow.
+pinned regression contract with `accuracy_claim: false`; its manifest contains
+ten pinned GitHub repositories across npm, Python, and Go with commit/tree
+SHAs, license evidence, expected outcomes, and digests, and existing tests
+enforce that identity contract. The Dependency Review Action’s v2.327.1
+minimum runner requirement is now documented and regression-checked against
+its `ubuntu-latest` workflow.
 
 The full suite was subsequently rerun in a temporary environment with the
 source tree explicitly on `PYTHONPATH` and the required cached dependencies:
@@ -101,8 +104,9 @@ describes the provenance model already used by the release workflow.
 - The next release needs one end-to-end draft-first rehearsal on the current
   release workflow, including attestation verification and non-overwrite
   behavior.
-- The compatibility corpus is useful regression evidence, but it is not a
-  broad accuracy benchmark and needs more externally sourced shapes.
+- The ten-case external corpus gate is locally evidenced, but it is not a broad
+  accuracy benchmark. Independent maintainer review and additional materially
+  different shapes remain valuable before making any coverage claim.
 - The first-five-minutes path can be made more explicit for CI users, JSON/SARIF
   consumers, unsupported boundaries, and self-hosted runners.
 - Maintainer capacity and external review are still thin; project maturity
