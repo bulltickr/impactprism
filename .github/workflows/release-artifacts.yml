@@ -27,7 +27,21 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.release-tag }}
+          fetch-depth: 0
           persist-credentials: false
+
+      - name: Verify checkout is the requested tag
+        env:
+          RELEASE_TAG: ${{ inputs.release-tag }}
+        run: |
+          tag_commit="$(git rev-list -n 1 "refs/tags/$RELEASE_TAG")"
+          checkout_commit="$(git rev-parse HEAD)"
+          if [ -z "$tag_commit" ] || [ "$tag_commit" != "$checkout_commit" ]; then
+            echo "Checked out commit does not match $RELEASE_TAG" >&2
+            echo "tag=$tag_commit checkout=$checkout_commit" >&2
+            exit 1
+          fi
+          echo "Verified $RELEASE_TAG at $checkout_commit"
 
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0

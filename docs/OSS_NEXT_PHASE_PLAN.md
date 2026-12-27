@@ -99,6 +99,10 @@ names `dist/SHA256SUMS` explicitly in its upload command, with release-workflow
 regression coverage. The overlapping Dependabot PRs remain open and
 untouched. No merge, ruleset change, tag, release, or buyer contact occurred.
 
+The manual release workflow now fetches all tags and verifies that its checkout
+commit exactly matches the requested tag before installing dependencies or
+running release code; this is covered by release-workflow regression tests.
+
 ## Remote PR recheck
 
 On 2026-12-27, GitHub access was restored and the repository was rechecked.

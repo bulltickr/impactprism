@@ -16,6 +16,10 @@ def test_release_workflow_uses_explicit_github_release_artifacts():
     assert "on:\n  workflow_dispatch:" in raw
     assert "release-tag:" in raw
     assert "type: string" in raw
+    assert "fetch-depth: 0" in raw
+    assert '- name: Verify checkout is the requested tag' in raw
+    assert 'git rev-list -n 1 "refs/tags/$RELEASE_TAG"' in raw
+    assert 'git rev-parse HEAD' in raw
     assert "permissions:\n  contents: read" in raw
     assert "    permissions:\n      contents: write" in raw
     assert "      id-token: write" in raw
@@ -52,6 +56,8 @@ def test_release_workflow_verifies_before_building_and_uploading():
     assert "GITHUB_REF_TYPE: tag" in raw[metadata:tests]
     assert "GITHUB_REF_NAME: ${{ inputs.release-tag }}" in raw[metadata:tests]
     assert "python scripts/check_release.py" in raw[metadata:tests]
+    checkout = raw.index("- name: Verify checkout is the requested tag")
+    assert checkout < metadata
     assert "python scripts/ci.py conformance" in raw[tests:build]
     assert "python scripts/ci.py correctness" in raw[tests:build]
     assert metadata < tests < build < compatibility < checksums < upload
