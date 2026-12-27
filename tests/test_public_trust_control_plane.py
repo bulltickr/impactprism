@@ -1,4 +1,6 @@
+import json
 from pathlib import Path
+import re
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS = ROOT / ".github" / "workflows"
@@ -45,12 +47,14 @@ def test_release_metadata_surfaces_are_explicit_and_synchronized():
     version = (ROOT / "src" / "impactprism" / "version.py").read_text(
         encoding="utf-8"
     )
-    npm_marker = (ROOT / "package.json").read_text(encoding="utf-8")
+    npm_marker = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
 
     assert 'dynamic = ["version"]' in pyproject
-    assert '__version__ = "0.4.8"' in version
-    assert '"version": "0.4.8"' in npm_marker
-    assert '"private": true' in npm_marker
+    match = re.search(r'^__version__ = "([^"]+)"$', version, re.MULTILINE)
+    assert match
+    assert match.group(1) == PUBLISHED_COMPATIBILITY_VERSION
+    assert npm_marker["version"] == match.group(1)
+    assert npm_marker["private"] is True
 
 
 def test_current_release_identity_is_consistent_across_public_surfaces():
