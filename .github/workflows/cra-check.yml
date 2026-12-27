@@ -34,6 +34,13 @@ jobs:
       - name: Install trusted scanner
         working-directory: scanner
         run: |
+          # Keep scanner code and configuration on the trusted base checkout.
+          # The lock file was introduced after some supported base commits, so
+          # copy only this reviewed dependency-data file from the PR checkout;
+          # the analyzer itself still runs exclusively from `scanner`.
+          test -f ../pr/.github/requirements-ci.txt
+          mkdir -p .github
+          cp ../pr/.github/requirements-ci.txt .github/requirements-ci.txt
           python -m pip install --require-hashes -r .github/requirements-ci.txt
           python -m pip install --no-deps -e .
 
