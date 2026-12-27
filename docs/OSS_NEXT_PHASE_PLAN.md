@@ -92,6 +92,22 @@ GitHub checks, coordinate the overlapping Dependabot PRs, and configure the
 compatibility validation loop also remains open. This checkpoint does not
 claim that any remote ruleset, PR, release, or buyer evidence exists.
 
+## Remote PR recheck
+
+On 2026-12-27, GitHub access was restored and the repository was rechecked
+read-only. The remote `codex/alias-security-hardening` branch is at
+`85c7a060ec91d79aaaed91da25aadfebeb1a9a34`, which is an ancestor of the local
+candidate; the local branch is therefore fast-forwardable but has not been
+pushed, and no PR exists for it. The nine open Dependabot PRs remain
+mergeable, but their existing check history is not a coordinated release
+signal: #77 and #76 each show eight failed/cancelled checks, #75 and #65 each
+show six, and #48 shows six. PRs #74, #66, #62, and #45 currently show no
+failed or cancelled checks. The overlapping files remain CodeQL (#77/#76),
+Scorecard plus SARIF (#75/#65), and shared workflow pins (#74/#66/#62/#45);
+the local combined pin set and strict SHA tests should be reviewed as one
+candidate rather than merged piecemeal. No remote PR, branch, issue, rule, or
+release was changed.
+
 ## Decision
 
 The next major chunk should be **release governance plus external validation**.
