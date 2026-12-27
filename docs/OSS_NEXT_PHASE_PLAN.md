@@ -108,6 +108,17 @@ the local combined pin set and strict SHA tests should be reviewed as one
 candidate rather than merged piecemeal. No remote PR, branch, issue, rule, or
 release was changed.
 
+The active ruleset audit also exposed an unfinished P0 control. The `main`
+ruleset `Protect main through reviewed changes` is active and requires the
+documented fourteen checks, stale-review dismissal, thread resolution,
+squash-only merges, and non-fast-forward protection, but its live
+`required_approving_review_count` is `0` and `require_code_owner_review` is
+`false`. The active `Protect version tags` ruleset correctly blocks deletion
+and non-fast-forward updates for `v*`. Repository settings were not changed;
+the remaining governance action is to require at least one approval (and
+decide whether Code Owner review is required) before the P0 exit gate can be
+claimed.
+
 ## Decision
 
 The next major chunk should be **release governance plus external validation**.
