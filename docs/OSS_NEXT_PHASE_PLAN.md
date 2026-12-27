@@ -12,15 +12,12 @@ repository’s tracked `.gitignore`.
 ## Current execution checkpoint
 
 The local maintenance candidate is committed on
-`codex/alias-security-hardening`; the hardening baseline is `25fa3be`
-(`Harden remediation and release governance`), followed by the roadmap/release
-records, the stale-finding guard at `e26a6a7`, the runner-floor policy at
-`72157fb`, CI-consumer guidance at `a3ba65f`, and self-hosted boundary guidance
-at `b7e95b5`, with the current release checksum-upload fix at `1cbc754`. The branch
-is pushed and tracked by draft PR #78. The previously verified local gate is 541
-passing tests, provider-neutral conformance/correctness and
-Action smoke checks, release metadata/artifact/checksum checks, an installed
-wheel smoke test, and a clean `git diff --check`.
+`codex/alias-security-hardening` at
+`e9ffe6fcae421035fb6c40df88ad30ed1f7bf847` and is pushed and tracked by draft
+PR #78. The current local gate is 553 passing tests, provider-neutral
+conformance/correctness and Action smoke checks, release
+metadata/artifact/checksum checks, an installed wheel smoke test, unsafe archive
+member regression coverage, and a clean `git diff --check`.
 
 Completed locally in this work block: the overlapping action-pin updates and
 strict full-SHA assertions, remediation path/symlink/rollback/fallback safety
