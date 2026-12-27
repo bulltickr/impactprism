@@ -123,6 +123,19 @@ def test_getting_started_documents_machine_consumer_contract():
     assert "OUTPUT_CONTRACT.md" in raw
 
 
+def test_getting_started_documents_runner_and_boundary_checklist():
+    raw = (ROOT / "docs" / "GETTING_STARTED.md").read_text(encoding="utf-8")
+
+    assert "Self-hosted and boundary checklist" in raw
+    assert "Python `3.10+`" in raw
+    assert "npm, Python, and Go" in raw
+    assert "MISSING_LOCKFILE" in raw
+    assert "malformed supported manifest" in raw
+    assert "offline` installation mode" in raw
+    assert "Actions Runner `v2.327.1+`" in raw
+    assert "CI portability" in raw
+
+
 def test_contributor_docs_bound_quality_tool_claims():
     raw = (ROOT / "docs" / "CONTRIBUTOR_QUICKSTART.md").read_text(
         encoding="utf-8"
