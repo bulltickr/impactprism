@@ -56,6 +56,14 @@ checks that every published JSON schema link exists and that format migrations
 require fixtures, changelog, and migration notes. The focused public-trust
 suite passed 20 tests and the full suite passed 547 tests after this follow-up.
 
+The resulting branch also passed the provider-neutral release gate: `scripts/ci.py
+verify` completed with 547 tests, six conformance cases, 21 governed
+correctness cases, four demos, Action smoke, CI-example validation, and
+sanitized reproduction validation/review. Release metadata, the existing
+`dist/` artifacts, strict checksums, and `git diff --check` all passed for
+v0.4.8. These are local results; no GitHub check, release, or attestation is
+claimed until the branch is pushed and the draft PR runs remotely.
+
 The local portion of the draft-first rehearsal is now recorded: the current
 package passes the tag/version check for `v0.4.8`, rejects a mismatched tag,
 passes exact wheel/sdist validation, and produces a strict `SHA256SUMS`
