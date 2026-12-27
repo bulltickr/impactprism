@@ -166,8 +166,9 @@ describes the provenance model already used by the release workflow.
   evidence, and sanitized reproduction review are present.
 - CI, release, and Action dependencies are hash-locked; the CRA workflow uses
   only base-ref dependency metadata and never a PR-controlled requirements
-  file. GitHub CI, CodeQL, CRA, dependency review, and Action smoke pass on the
-  current hardening branch.
+  file. On the current hardening head, GitHub CI, CodeQL, CRA, and dependency
+  review pass; Action smoke remains queued on its macOS jobs and is not claimed
+  as green.
 
 ### Evidence gaps to close
 
