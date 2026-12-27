@@ -14,7 +14,8 @@ repository’s tracked `.gitignore`.
 The local maintenance candidate is committed on
 `codex/alias-security-hardening`; the hardening baseline is `25fa3be`
 (`Harden remediation and release governance`), followed by the roadmap/release
-records and the current stale-finding guard at `e26a6a7`. It has not been
+records, the stale-finding guard at `e26a6a7`, and the runner-floor policy at
+`72157fb`. It has not been
 pushed or opened as a pull request. The previously verified local gate is 541
 passing tests, provider-neutral conformance/correctness and
 Action smoke checks, release metadata/artifact/checksum checks, an installed
@@ -26,11 +27,13 @@ coverage, current-scan validation for stale remediation findings (focused
 remediation suite: 64 passed), public release-identity consistency checks,
 documented required PR checks, immutable source-install guidance, and the
 bounded quality-tool policy. The ten-case compatibility corpus remains a
-pinned regression contract with `accuracy_claim: false`.
+pinned regression contract with `accuracy_claim: false`. The Dependency Review
+Action’s v2.327.1 minimum runner requirement is now documented and regression-
+checked against its `ubuntu-latest` workflow.
 
 The full suite was subsequently rerun in a temporary environment with the
 source tree explicitly on `PYTHONPATH` and the required cached dependencies:
-542 tests passed in 26.53 seconds. The checked-in `.venv` still points at a
+543 tests passed in 23.14 seconds. The checked-in `.venv` still points at a
 removed Windows Store interpreter, so the temporary invocation is the
 reproducible verification command for this work block.
 
