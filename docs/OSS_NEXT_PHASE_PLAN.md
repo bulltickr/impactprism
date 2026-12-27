@@ -37,9 +37,18 @@ its `ubuntu-latest` workflow.
 
 The full suite was subsequently rerun in a temporary environment with the
 source tree explicitly on `PYTHONPATH` and the required cached dependencies:
-545 tests passed in 27.64 seconds. The checked-in `.venv` still points at a
+545 tests passed in 27.64 seconds before the support-matrix documentation
+change. The checked-in `.venv` still points at a
 removed Windows Store interpreter, so the temporary invocation is the
 reproducible verification command for this work block.
+
+The P4 support-matrix item is now implemented locally in
+`docs/SUPPORT_MATRIX.md`, linked from the README, and regression-checked
+against the package Python floor and CI matrix. It records the implemented
+npm, Python, and Go manifest/lockfile inputs, provider-neutral CI entry points,
+the Dependency Review runner floor, and explicit non-support boundaries. The
+focused public-trust suite passed 19 tests and the full suite passed 546 tests
+after this change.
 
 The local portion of the draft-first rehearsal is now recorded: the current
 package passes the tag/version check for `v0.4.8`, rejects a mismatched tag,

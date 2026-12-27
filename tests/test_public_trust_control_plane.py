@@ -136,6 +136,24 @@ def test_getting_started_documents_runner_and_boundary_checklist():
     assert "CI portability" in raw
 
 
+def test_support_matrix_tracks_runtime_inputs_and_provider_boundaries():
+    raw = (ROOT / "docs" / "SUPPORT_MATRIX.md").read_text(encoding="utf-8")
+    workflow = (WORKFLOWS / "ci.yml").read_text(encoding="utf-8")
+    pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+
+    assert "Python 3.10, 3.11, and 3.12" in raw
+    assert 'requires-python = ">=3.10"' in pyproject
+    for version in ('"3.10"', '"3.11"', '"3.12"'):
+        assert version in workflow
+    for marker in ("package.json", "pyproject.toml", "Pipfile", "requirements.txt", "go.mod", "go.work"):
+        assert f"`{marker}`" in raw
+    for lockfile in ("package-lock.json", "yarn.lock", "pnpm-lock.yaml", "poetry.lock", "uv.lock", "Pipfile.lock", "go.sum", "vendor/modules.txt"):
+        assert f"`{lockfile}`" in raw
+    assert "python scripts/ci.py verify" in raw
+    assert "Actions Runner `v2.327.1+`" in raw
+    assert "Python remediation apply is not currently supported" in raw
+
+
 def test_contributor_docs_bound_quality_tool_claims():
     raw = (ROOT / "docs" / "CONTRIBUTOR_QUICKSTART.md").read_text(
         encoding="utf-8"

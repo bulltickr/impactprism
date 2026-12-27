@@ -189,6 +189,9 @@ is a substitute for reviewing scanner scope, limitations, or findings.
 
 ## Supported ecosystems
 
+See the [support matrix](docs/SUPPORT_MATRIX.md) for the versioned summary of
+runtime, manifest, lockfile, and CI boundaries.
+
 The CLI auto-detects supported project inputs. npm uses `package.json` and supported lockfiles; Python uses supported `pyproject.toml`, `Pipfile`, or `requirements.txt` inputs and lockfiles; Go uses `go.mod`, `go.work`, `go.sum`, and vendored module metadata. The GitHub Action can force `npm`, `python`, or `go` via its `ecosystem` input.
 
 - Python checks cover supported manifest/lockfile and import comparisons; coverage varies by packaging format and repository structure.
