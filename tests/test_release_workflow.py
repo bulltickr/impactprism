@@ -23,6 +23,8 @@ def test_release_workflow_uses_explicit_github_release_artifacts():
     assert "python -m build --no-isolation --sdist --wheel --outdir dist" in raw
     assert "python scripts/verify_release_artifacts.py dist" in raw
     assert "python scripts/checksums.py --strict dist" in raw
+    assert 'gh release upload "$RELEASE_TAG" dist/*.whl dist/*.tar.gz dist/SHA256SUMS' in raw
+    assert "SHA256SUMS" in raw
     assert "python -m pip install --no-index --no-deps --target .release-wheel dist/*.whl" in raw
     assert "benchmarks/compatibility/prepare.py" in raw
     assert "benchmarks/compatibility/run.py" in raw
@@ -67,7 +69,7 @@ def test_release_workflow_is_draft_first_and_refuses_published_release_mutation(
     assert "--verify-tag" in raw[prepare:upload]
     assert "isDraft" in raw[prepare:upload]
     assert "already published; immutable releases cannot be modified" in raw[prepare:upload]
-    assert 'gh release upload "$RELEASE_TAG" dist/*' in raw[upload:publish]
+    assert 'gh release upload "$RELEASE_TAG" dist/*.whl dist/*.tar.gz dist/SHA256SUMS' in raw[upload:publish]
     assert '"$RUNNER_TEMP/compatibility-result.json.sha256"' in raw[upload:publish]
     assert 'gh release edit "$RELEASE_TAG" --draft=false' in raw[publish:]
     assert prepare < upload < publish

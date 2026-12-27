@@ -115,7 +115,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.release-tag }}
         run: >-
-          gh release upload "$RELEASE_TAG" dist/*
+          gh release upload "$RELEASE_TAG" dist/*.whl dist/*.tar.gz dist/SHA256SUMS
           "$RUNNER_TEMP/compatibility-result.json"
           "$RUNNER_TEMP/compatibility-result.json.sha256"
 
