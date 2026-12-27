@@ -25,12 +25,21 @@ checks, immutable source-install guidance, and the bounded quality-tool
 policy. The ten-case compatibility corpus remains a pinned regression contract
 with `accuracy_claim: false`.
 
+The local portion of the draft-first rehearsal is now recorded: the current
+package passes the tag/version check for `v0.4.8`, rejects a mismatched tag,
+passes exact wheel/sdist validation, and produces a strict `SHA256SUMS`
+manifest. The workflow regression tests also verify draft creation,
+`--verify-tag`, refusal to mutate a published release, and the ordered upload
+then publish steps. The remaining rehearsal steps are remote-only: run the
+workflow against a disposable tag, inspect the GitHub draft, verify the
+attestation and uploaded compatibility assets, and confirm the immutable
+published-release guard on a rerun.
+
 Still externally gated: push this branch, open the draft PR, inspect fresh
 GitHub checks, coordinate the overlapping Dependabot PRs, and configure the
-`main`/`v*` repository rulesets. Still locally unfinished after that gate are
-the draft-first release rehearsal and the evidence-based external buyer/
-compatibility validation loop. This checkpoint does not claim that any remote
-ruleset, PR, release, or buyer evidence exists.
+`main`/`v*` repository rulesets. The evidence-based external buyer/
+compatibility validation loop also remains open. This checkpoint does not
+claim that any remote ruleset, PR, release, or buyer evidence exists.
 
 ## Decision
 
