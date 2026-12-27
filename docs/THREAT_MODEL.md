@@ -45,10 +45,14 @@
 - Deterministic lockfile fallbacks carry explicit synthetic provenance. Apply
   refuses synthetic versions or integrity values; dry-run output can still be
   reviewed.
-- The CRA workflow analyzes a pull-request checkout with a trusted scanner,
-  keeps the scan job read-only, bounds evidence before artifact/comment use,
-  and uses a separate narrowly scoped comment job. Evidence remains
-  untrusted content and can affect comment presentation.
+- The CRA workflow runs analyzer code from the pull-request base checkout and
+  scans the pull-request tree with a read-only job. Dependency metadata is
+  never copied from the pull request: the base lock is used when present, with
+  older base refs falling back to their own `pyproject.toml` dependencies.
+  Those third-party packages are executable CI inputs and are not themselves a
+  proof of scanner trust. Evidence remains untrusted content, is bounded before
+  artifact/comment use, and can affect comment presentation; posting uses a
+  separate narrowly scoped comment job.
 - Release publication is isolated to a manual workflow with tag validation,
   checksums, attestations, immutable action pins, and job-scoped write
   permissions.

@@ -31,20 +31,22 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Install trusted scanner
+      - name: Install scanner from trusted base metadata
         working-directory: scanner
         run: |
-          # Keep scanner code and configuration on the trusted base checkout.
-          # The lock file was introduced after some supported base commits, so
-          # copy only this reviewed dependency-data file from the PR checkout;
-          # the analyzer itself still runs exclusively from `scanner`.
-          test -f ../pr/.github/requirements-ci.txt
-          mkdir -p .github
-          cp ../pr/.github/requirements-ci.txt .github/requirements-ci.txt
-          python -m pip install --require-hashes -r .github/requirements-ci.txt
+          # Never install dependency metadata from the pull-request checkout.
+          # A hash-locked file can still add a new package, whose install or
+          # import code could alter the report before the analyzer runs. Use
+          # the base checkout's lock when it exists; older base refs predate
+          # that lock, so resolve only the base pyproject dependencies there.
+          if test -f .github/requirements-ci.txt; then
+            python -m pip install --require-hashes -r .github/requirements-ci.txt
+          else
+            python -m pip install .
+          fi
           python -m pip install --no-deps -e .
 
-      - name: Run analyzer from trusted scanner
+      - name: Run analyzer from base scanner checkout
         id: analyze
         working-directory: scanner
         run: |

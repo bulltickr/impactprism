@@ -145,16 +145,17 @@ def test_scanner_runs_from_trusted_base_with_read_only_token():
     )
 
 
-def test_cra_dependencies_are_lock_installed_without_switching_scanner_source():
+def test_cra_dependencies_never_come_from_the_pull_request_checkout():
     raw = _workflow_text()
     install = next(
         block
         for block in _step_blocks(raw)
-        if "name: Install trusted scanner" in block
+        if "name: Install scanner from trusted base metadata" in block
     )
-    assert "test -f ../pr/.github/requirements-ci.txt" in install
-    assert "cp ../pr/.github/requirements-ci.txt .github/requirements-ci.txt" in install
+    assert "../pr/.github/requirements-ci.txt" not in install
+    assert "if test -f .github/requirements-ci.txt" in install
     assert "pip install --require-hashes -r .github/requirements-ci.txt" in install
+    assert "python -m pip install ." in install
     assert "python main.py analyze" in raw
     assert "working-directory: scanner" in next(
         block for block in _step_blocks(raw) if "python main.py analyze" in block
