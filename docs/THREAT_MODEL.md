@@ -27,6 +27,9 @@
   bundler-alias metadata
 - Validated CycloneDX output
 - SARIF and evidence generated from normalized findings
+- GitHub output-file values use the runner’s delimiter form when an internal
+  path contains newlines, preventing an input value from creating additional
+  step-output records ([GitHub workflow command reference](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-commands))
 - Plan-only remediation by default and rollback on apply failure
 - Legal-scope disclaimers in evidence output
 

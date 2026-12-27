@@ -64,6 +64,12 @@ sanitized reproduction validation/review. Release metadata, the existing
 v0.4.8. These are local results; no GitHub check, release, or attestation is
 claimed until the branch is pushed and the draft PR runs remotely.
 
+The security review then found and fixed an Action output-file boundary: a
+newline in an `INPUT_*` path could previously be serialized as a second
+`GITHUB_OUTPUT` record. The runner now emits newline-containing values with a
+collision-checked delimiter, with a regression test covering the injection
+shape. Focused Action/security tests passed 76 and the full suite passed 548.
+
 The local portion of the draft-first rehearsal is now recorded: the current
 package passes the tag/version check for `v0.4.8`, rejects a mismatched tag,
 passes exact wheel/sdist validation, and produces a strict `SHA256SUMS`
