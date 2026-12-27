@@ -99,7 +99,7 @@ The draft-first sequence is intentional. It keeps all assets attached before
 publication, so the process remains compatible with GitHub immutable releases.
 The manual publish workflow also fetches tags and verifies that the checked-out
 commit is exactly the requested tag before installing tools, running tests,
-building artifacts, or requesting release-write permissions.
+building artifacts, or running any repository release code.
 If the selected tag already has a published release, the workflow stops rather
 than attempting to mutate it. A failed run may leave a draft release or partial
 assets; inspect that draft before retrying and do not overwrite a published
