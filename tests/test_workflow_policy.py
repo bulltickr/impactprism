@@ -145,12 +145,34 @@ def test_scanner_runs_from_trusted_base_with_read_only_token():
     )
 
 
+def test_cra_rejects_pull_request_symlinks_before_analysis():
+    raw = _workflow_text()
+    steps = _step_blocks(raw)
+    symlink_index = next(
+        index for index, block in enumerate(steps)
+        if "Reject pull request symlinks" in block
+    )
+    install_index = next(
+        index for index, block in enumerate(steps)
+        if "Install scanner from base metadata (not the PR)" in block
+    )
+    analyze_index = next(
+        index for index, block in enumerate(steps)
+        if "python main.py analyze" in block
+    )
+    symlink_step = steps[symlink_index]
+    assert symlink_index < install_index < analyze_index
+    assert "working-directory: pr" in symlink_step
+    assert "find . -type l -print -quit" in symlink_step
+    assert "exit 1" in symlink_step
+
+
 def test_cra_dependencies_never_come_from_the_pull_request_checkout():
     raw = _workflow_text()
     install = next(
         block
         for block in _step_blocks(raw)
-        if "name: Install scanner from trusted base metadata" in block
+        if "name: Install scanner from base metadata (not the PR)" in block
     )
     assert "working-directory: scanner" in install
     assert "../pr/.github/requirements-ci.txt" not in install

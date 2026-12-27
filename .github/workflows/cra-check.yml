@@ -12,7 +12,7 @@ jobs:
     outputs:
       exit_code: ${{ steps.analyze.outputs.exit_code }}
     steps:
-      - name: Checkout trusted base ref
+      - name: Checkout base ref for scanner
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.base.sha }}
@@ -26,12 +26,22 @@ jobs:
           persist-credentials: false
           path: pr
 
+      - name: Reject pull request symlinks
+        working-directory: pr
+        run: |
+          # A PR-controlled symlink could make the scanner read the adjacent
+          # base checkout or other runner files and contaminate the evidence.
+          if find . -type l -print -quit | grep -q .; then
+            echo "::error::pull request checkout contains a symlink"
+            exit 1
+          fi
+
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
 
-      - name: Install scanner from trusted base metadata
+      - name: Install scanner from base metadata (not the PR)
         working-directory: scanner
         run: |
           # Never install dependency metadata from the pull-request checkout.

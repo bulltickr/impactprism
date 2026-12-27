@@ -49,8 +49,11 @@
   scans the pull-request tree with a read-only job. Dependency metadata is
   never copied from the pull request: the base lock is used when present, with
   older base refs falling back to their own `pyproject.toml` dependencies.
-  Those third-party packages are executable CI inputs and are not themselves a
-  proof of scanner trust. Evidence remains untrusted content, is bounded before
+  The PR checkout is rejected if it contains symlinks, so a PR cannot redirect
+  source reads into the adjacent base checkout or runner filesystem. Those
+  third-party packages are executable CI inputs and are not themselves a proof
+  of scanner trust; this boundary protects analyzer provenance, not the package
+  installation runtime. Evidence remains untrusted content, is bounded before
   artifact/comment use, and can affect comment presentation; posting uses a
   separate narrowly scoped comment job.
 - Release publication is isolated to a manual workflow with tag validation,
