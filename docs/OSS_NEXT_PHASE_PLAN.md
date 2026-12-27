@@ -16,8 +16,8 @@ The local maintenance candidate is committed on
 (`Harden remediation and release governance`), followed by the roadmap/release
 records, the stale-finding guard at `e26a6a7`, the runner-floor policy at
 `72157fb`, CI-consumer guidance at `a3ba65f`, and self-hosted boundary guidance
-at `b7e95b5`. It has not been
-pushed or opened as a pull request. The previously verified local gate is 541
+at `b7e95b5`, with the current CRA compatibility fix at `1c70d9d`. The branch
+is pushed and tracked by draft PR #78. The previously verified local gate is 541
 passing tests, provider-neutral conformance/correctness and
 Action smoke checks, release metadata/artifact/checksum checks, an installed
 wheel smoke test, and a clean `git diff --check`.
@@ -61,8 +61,8 @@ verify` completed with 547 tests, six conformance cases, 21 governed
 correctness cases, four demos, Action smoke, CI-example validation, and
 sanitized reproduction validation/review. Release metadata, the existing
 `dist/` artifacts, strict checksums, and `git diff --check` all passed for
-v0.4.8. These are local results; no GitHub check, release, or attestation is
-claimed until the branch is pushed and the draft PR runs remotely.
+v0.4.8. These were initially local results; the draft PR subsequently
+reproduced the required CI gates remotely.
 
 The security review then found and fixed an Action output-file boundary: a
 newline in an `INPUT_*` path could previously be serialized as a second
@@ -86,27 +86,29 @@ workflow against a disposable tag, inspect the GitHub draft, verify the
 attestation and uploaded compatibility assets, and confirm the immutable
 published-release guard on a rerun.
 
-Still externally gated: push this branch, open the draft PR, inspect fresh
-GitHub checks, coordinate the overlapping Dependabot PRs, and configure the
-`main`/`v*` repository rulesets. The evidence-based external buyer/
-compatibility validation loop also remains open. This checkpoint does not
-claim that any remote ruleset, PR, release, or buyer evidence exists.
+The draft-first PR rehearsal is now externally verified at
+`https://github.com/bulltickr/impactprism/pull/78`, head `1c70d9d`. Fresh CI,
+CodeQL, CRA check, dependency review, and Action smoke all passed. The CRA
+workflow needed a small compatibility fix because the trusted base checkout
+predated the hash-locked CI requirements file; the analyzer remains on the
+trusted base checkout and the fix is covered by workflow-policy regression
+tests. The overlapping Dependabot PRs remain open and untouched. No merge,
+ruleset change, tag, release, or buyer contact occurred.
 
 ## Remote PR recheck
 
-On 2026-12-27, GitHub access was restored and the repository was rechecked
-read-only. The remote `codex/alias-security-hardening` branch is at
-`85c7a060ec91d79aaaed91da25aadfebeb1a9a34`, which is an ancestor of the local
-candidate; the local branch is therefore fast-forwardable but has not been
-pushed, and no PR exists for it. The nine open Dependabot PRs remain
+On 2026-12-27, GitHub access was restored and the repository was rechecked.
+The remote `codex/alias-security-hardening` branch now points to
+`1c70d9daafadf90fec17dc7973c8c023a6eaa9dd`, and draft PR #78 targets `main`
+with that same head. The nine open Dependabot PRs remain
 mergeable, but their existing check history is not a coordinated release
 signal: #77 and #76 each show eight failed/cancelled checks, #75 and #65 each
 show six, and #48 shows six. PRs #74, #66, #62, and #45 currently show no
 failed or cancelled checks. The overlapping files remain CodeQL (#77/#76),
 Scorecard plus SARIF (#75/#65), and shared workflow pins (#74/#66/#62/#45);
 the local combined pin set and strict SHA tests should be reviewed as one
-candidate rather than merged piecemeal. No remote PR, branch, issue, rule, or
-release was changed.
+candidate rather than merged piecemeal. PR #78's fresh checks are all green;
+no Dependabot PR was merged or closed.
 
 The active ruleset audit also exposed an unfinished P0 control. The `main`
 ruleset `Protect main through reviewed changes` is active and requires the
