@@ -12,18 +12,26 @@ repository’s tracked `.gitignore`.
 ## Current execution checkpoint
 
 The local maintenance candidate is committed on
-`codex/alias-security-hardening` as `25fa3be` (`Harden remediation and release
-governance`). It has not been pushed or opened as a pull request. The verified
-local gate is 541 passing tests, provider-neutral conformance/correctness and
+`codex/alias-security-hardening`; the hardening baseline is `25fa3be`
+(`Harden remediation and release governance`), followed by the roadmap/release
+records and the current stale-finding guard at `e26a6a7`. It has not been
+pushed or opened as a pull request. The previously verified local gate is 541
+passing tests, provider-neutral conformance/correctness and
 Action smoke checks, release metadata/artifact/checksum checks, an installed
 wheel smoke test, and a clean `git diff --check`.
 
 Completed locally in this work block: the overlapping action-pin updates and
 strict full-SHA assertions, remediation path/symlink/rollback/fallback safety
-coverage, public release-identity consistency checks, documented required PR
-checks, immutable source-install guidance, and the bounded quality-tool
-policy. The ten-case compatibility corpus remains a pinned regression contract
-with `accuracy_claim: false`.
+coverage, current-scan validation for stale remediation findings (focused
+remediation suite: 64 passed), public release-identity consistency checks,
+documented required PR checks, immutable source-install guidance, and the
+bounded quality-tool policy. The ten-case compatibility corpus remains a
+pinned regression contract with `accuracy_claim: false`.
+
+The full suite could not be rerun in the current host environment because the
+checked-in `.venv` points at a removed Windows Store interpreter and the
+offline cache lacks `cyclonedx-python-lib`; this is an environment limitation,
+not a passing-result claim for this work block.
 
 The local portion of the draft-first rehearsal is now recorded: the current
 package passes the tag/version check for `v0.4.8`, rejects a mismatched tag,
