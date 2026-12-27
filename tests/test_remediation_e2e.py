@@ -183,6 +183,24 @@ def test_remediate_dry_run_mutates_nothing(npm_fixture_repo):
     assert after_files == before_files
 
 
+def test_remediate_rejects_stale_finding_package_before_mutation(npm_fixture_repo):
+    finding = _finding(npm_fixture_repo, "npm", "missingpkg").as_dict()
+    finding["package"] = "no-longer-present"
+    before_manifest = (npm_fixture_repo / "package.json").read_bytes()
+
+    with pytest.raises(RemediationError, match="not present in the current repository scan"):
+        remediate(
+            finding,
+            str(npm_fixture_repo),
+            ecosystem="npm",
+            update_lockfile=False,
+            verify=False,
+            dry_run=False,
+        )
+
+    assert (npm_fixture_repo / "package.json").read_bytes() == before_manifest
+
+
 def test_apply_rejects_symlinked_manifest_before_mutation(npm_fixture_repo, tmp_path):
     finding = _finding(npm_fixture_repo, "npm", "missingpkg")
     manifest_path = npm_fixture_repo / "package.json"

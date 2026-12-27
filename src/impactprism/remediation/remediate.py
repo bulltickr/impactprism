@@ -104,6 +104,15 @@ def remediate(
     except Exception as exc:
         raise RemediationError(f"failed to analyze repository: {exc}") from exc
 
+    finding_package = finding.get("package")
+    if not finding_package or not any(
+        item.get("package") == finding_package for item in scan_before
+    ):
+        raise RemediationError(
+            "finding package is not present in the current repository scan; "
+            "refresh the finding before applying remediation"
+        )
+
     try:
         manifest = _parse_manifest(repo_dir, ecosystem)
         manifest_patch = patcher.build_manifest_patch(finding, manifest)
