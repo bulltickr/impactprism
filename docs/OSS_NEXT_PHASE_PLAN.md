@@ -87,10 +87,9 @@ attestation and uploaded compatibility assets, and confirm the immutable
 published-release guard on a rerun.
 
 The draft-first PR rehearsal is now externally verified at
-`https://github.com/bulltickr/impactprism/pull/78`, head `1cbc754`. The
-previous head's fresh CI, CodeQL, CRA check, dependency review, and Action
-smoke all passed; the current head has the first four green and its macOS
-composite Action-smoke job still queued. The CRA
+`https://github.com/bulltickr/impactprism/pull/78`, head `5e198da`. Fresh CI,
+CodeQL, CRA check, dependency review, and Action smoke all passed on this
+head. The CRA
 workflow needed a small compatibility fix because the trusted base checkout
 predated the hash-locked CI requirements file; the analyzer remains on the
 trusted base checkout and the fix is covered by workflow-policy regression
@@ -103,7 +102,7 @@ ruleset change, tag, release, or buyer contact occurred.
 
 On 2026-12-27, GitHub access was restored and the repository was rechecked.
 The remote `codex/alias-security-hardening` branch now points to
-`1cbc75479de0d9797d1acc63b5db94d53cc393e5`, and draft PR #78 targets `main`
+`5e198da4cbbdee66fed7fc0e95c65c1501331024`, and draft PR #78 targets `main`
 with that same head. The nine open Dependabot PRs remain
 mergeable, but their existing check history is not a coordinated release
 signal: #77 and #76 each show eight failed/cancelled checks, #75 and #65 each
