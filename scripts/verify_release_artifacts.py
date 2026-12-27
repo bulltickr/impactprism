@@ -7,7 +7,7 @@ import re
 import sys
 import tarfile
 import zipfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from impactprism import __version__
 
@@ -23,6 +23,18 @@ def _metadata_version(raw: bytes) -> str:
     if match is None:
         raise ValueError("distribution metadata has no Version field")
     return match.group(1).decode("ascii")
+
+
+def _unsafe_archive_member(name: str) -> bool:
+    """Reject archive members that escape their package root."""
+
+    normalized = name.replace("\\", "/")
+    path = PurePosixPath(normalized)
+    return (
+        path.is_absolute()
+        or bool(re.match(r"^[A-Za-z]:/", normalized))
+        or ".." in path.parts
+    )
 
 
 def verify(directory: str | Path) -> None:
@@ -50,8 +62,8 @@ def verify(directory: str | Path) -> None:
         missing = sorted(required - names)
         if missing:
             raise ValueError("wheel is missing package files: " + ", ".join(missing))
-        if any("C:\\Users\\" in name or name.startswith("/") for name in names):
-            raise ValueError("wheel contains an absolute workstation path")
+        if any(_unsafe_archive_member(name) for name in names):
+            raise ValueError("wheel contains an unsafe archive member path")
 
     with tarfile.open(sdist, "r:gz") as archive:
         names = archive.getnames()
@@ -62,8 +74,8 @@ def verify(directory: str | Path) -> None:
             raise ValueError("source metadata version does not match runtime version")
         if not any(name.endswith("/src/impactprism/cra_clauses.yaml") for name in names):
             raise ValueError("source archive is missing cra_clauses.yaml")
-        if any(name.startswith("/") or "\\Users\\" in name for name in names):
-            raise ValueError("source archive contains an absolute workstation path")
+        if any(_unsafe_archive_member(name) for name in names):
+            raise ValueError("source archive contains an unsafe archive member path")
 
 
 def main(argv: list[str] | None = None) -> int:
