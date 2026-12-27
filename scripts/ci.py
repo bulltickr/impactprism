@@ -28,6 +28,12 @@ def test() -> None:
     _run("tests", "-m", "pytest", "-p", "no:cacheprovider", "-q")
 
 
+def syntax() -> None:
+    """Compile all checked-in Python entry points without executing them."""
+
+    _run("Python syntax", "-m", "compileall", "-q", "src", "action", "scripts")
+
+
 def conformance() -> None:
     _run("conformance", "benchmarks/conformance/run.py", "--json")
 
@@ -73,6 +79,7 @@ def review_reproductions() -> None:
 
 
 def verify() -> None:
+    syntax()
     test()
     conformance()
     correctness()
@@ -86,6 +93,7 @@ def verify() -> None:
 
 COMMANDS = {
     "test": test,
+    "syntax": syntax,
     "conformance": conformance,
     "correctness": correctness,
     "build": build,

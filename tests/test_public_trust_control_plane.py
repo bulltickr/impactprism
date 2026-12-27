@@ -109,6 +109,17 @@ def test_contributor_path_is_public_and_actionable():
     assert "Compatibility, limitation, and migration impact" in pr_template
 
 
+def test_provider_neutral_verify_includes_python_syntax_gate():
+    ci = (ROOT / "scripts" / "ci.py").read_text(encoding="utf-8")
+    portability = (ROOT / "docs" / "CI_PORTABILITY.md").read_text(encoding="utf-8")
+
+    assert '"syntax": syntax' in ci
+    assert "def syntax()" in ci
+    assert "    syntax()\n    test()" in ci
+    assert "python scripts/ci.py syntax" in portability
+    assert "Syntax check, test, conformance" in portability
+
+
 def test_getting_started_documents_machine_consumer_contract():
     raw = (ROOT / "docs" / "GETTING_STARTED.md").read_text(encoding="utf-8")
 

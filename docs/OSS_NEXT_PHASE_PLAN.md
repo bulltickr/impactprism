@@ -70,6 +70,12 @@ newline in an `INPUT_*` path could previously be serialized as a second
 collision-checked delimiter, with a regression test covering the injection
 shape. Focused Action/security tests passed 76 and the full suite passed 548.
 
+The bounded quality gate now also includes a provider-neutral Python syntax
+check for every checked-in `src`, `action`, and `scripts` entry point. It is
+available as `python scripts/ci.py syntax` and runs first inside `verify`, with
+documentation and regression coverage. The syntax gate passed, the focused
+public-trust suite passed 21 tests, and the full suite passed 549 tests.
+
 The local portion of the draft-first rehearsal is now recorded: the current
 package passes the tag/version check for `v0.4.8`, rejects a mismatched tag,
 passes exact wheel/sdist validation, and produces a strict `SHA256SUMS`
