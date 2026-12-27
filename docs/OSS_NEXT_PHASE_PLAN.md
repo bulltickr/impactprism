@@ -16,7 +16,7 @@ The local maintenance candidate is committed on
 (`Harden remediation and release governance`), followed by the roadmap/release
 records, the stale-finding guard at `e26a6a7`, the runner-floor policy at
 `72157fb`, CI-consumer guidance at `a3ba65f`, and self-hosted boundary guidance
-at `b7e95b5`, with the current CRA compatibility fix at `1c70d9d`. The branch
+at `b7e95b5`, with the current release checksum-upload fix at `1cbc754`. The branch
 is pushed and tracked by draft PR #78. The previously verified local gate is 541
 passing tests, provider-neutral conformance/correctness and
 Action smoke checks, release metadata/artifact/checksum checks, an installed
@@ -87,19 +87,23 @@ attestation and uploaded compatibility assets, and confirm the immutable
 published-release guard on a rerun.
 
 The draft-first PR rehearsal is now externally verified at
-`https://github.com/bulltickr/impactprism/pull/78`, head `1c70d9d`. Fresh CI,
-CodeQL, CRA check, dependency review, and Action smoke all passed. The CRA
+`https://github.com/bulltickr/impactprism/pull/78`, head `1cbc754`. The
+previous head's fresh CI, CodeQL, CRA check, dependency review, and Action
+smoke all passed; the current head has the first four green and its macOS
+composite Action-smoke job still queued. The CRA
 workflow needed a small compatibility fix because the trusted base checkout
 predated the hash-locked CI requirements file; the analyzer remains on the
 trusted base checkout and the fix is covered by workflow-policy regression
-tests. The overlapping Dependabot PRs remain open and untouched. No merge,
+tests. The release workflow now names `dist/SHA256SUMS` explicitly in its
+upload command, with release-workflow regression coverage. The overlapping
+Dependabot PRs remain open and untouched. No merge,
 ruleset change, tag, release, or buyer contact occurred.
 
 ## Remote PR recheck
 
 On 2026-12-27, GitHub access was restored and the repository was rechecked.
 The remote `codex/alias-security-hardening` branch now points to
-`1c70d9daafadf90fec17dc7973c8c023a6eaa9dd`, and draft PR #78 targets `main`
+`1cbc75479de0d9797d1acc63b5db94d53cc393e5`, and draft PR #78 targets `main`
 with that same head. The nine open Dependabot PRs remain
 mergeable, but their existing check history is not a coordinated release
 signal: #77 and #76 each show eight failed/cancelled checks, #75 and #65 each
