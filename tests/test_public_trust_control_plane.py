@@ -109,6 +109,20 @@ def test_contributor_path_is_public_and_actionable():
     assert "Compatibility, limitation, and migration impact" in pr_template
 
 
+def test_getting_started_documents_machine_consumer_contract():
+    raw = (ROOT / "docs" / "GETTING_STARTED.md").read_text(encoding="utf-8")
+
+    assert "Consuming results in automation" in raw
+    assert "`0` means no supported findings" in raw
+    assert "`1` means findings were emitted" in raw
+    assert "`2` means the repository could not be\nscanned" in raw
+    assert "--report impactprism-reports/report.json" in raw
+    assert "--evidence impactprism-reports/evidence.json" in raw
+    assert "--json > impactprism-reports/stdout.json" in raw
+    assert "SARIF is an\nAction output" in raw
+    assert "OUTPUT_CONTRACT.md" in raw
+
+
 def test_contributor_docs_bound_quality_tool_claims():
     raw = (ROOT / "docs" / "CONTRIBUTOR_QUICKSTART.md").read_text(
         encoding="utf-8"
