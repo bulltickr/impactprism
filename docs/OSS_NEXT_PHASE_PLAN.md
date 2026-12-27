@@ -28,10 +28,11 @@ documented required PR checks, immutable source-install guidance, and the
 bounded quality-tool policy. The ten-case compatibility corpus remains a
 pinned regression contract with `accuracy_claim: false`.
 
-The full suite could not be rerun in the current host environment because the
-checked-in `.venv` points at a removed Windows Store interpreter and the
-offline cache lacks `cyclonedx-python-lib`; this is an environment limitation,
-not a passing-result claim for this work block.
+The full suite was subsequently rerun in a temporary environment with the
+source tree explicitly on `PYTHONPATH` and the required cached dependencies:
+542 tests passed in 26.53 seconds. The checked-in `.venv` still points at a
+removed Windows Store interpreter, so the temporary invocation is the
+reproducible verification command for this work block.
 
 The local portion of the draft-first rehearsal is now recorded: the current
 package passes the tag/version check for `v0.4.8`, rejects a mismatched tag,
