@@ -13,8 +13,8 @@ repository’s tracked `.gitignore`.
 
 The local maintenance candidate is committed on
 `codex/alias-security-hardening` at
-`e9ffe6fcae421035fb6c40df88ad30ed1f7bf847` and is pushed and tracked by draft
-PR #78. The current local gate is 553 passing tests, provider-neutral
+`87d97d68478ef26dec6854574a981fc9f6fc341b` and is pushed and tracked by draft
+PR #78. The current local gate is 554 passing tests, provider-neutral
 conformance/correctness and Action smoke checks, release
 metadata/artifact/checksum checks, an installed wheel smoke test, unsafe archive
 member regression coverage, and a clean `git diff --check`.
@@ -83,10 +83,13 @@ workflow against a disposable tag, inspect the GitHub draft, verify the
 attestation and uploaded compatibility assets, and confirm the immutable
 published-release guard on a rerun.
 
-The draft-first PR rehearsal is now externally verified at
+The draft-first PR rehearsal is now tracked at
 `https://github.com/bulltickr/impactprism/pull/78`, head
-`7e9b528795d084f3ff3ce5ef6c443e09057f0613`. Fresh CI, CodeQL, CRA check,
-dependency review, and Action smoke all passed on this head. The CRA workflow
+`87d97d68478ef26dec6854574a981fc9f6fc341b`. CI, CodeQL, CRA check, and
+dependency review succeeded on this head. Action Smoke run #314 previously
+cancelled its provider-neutral macOS job before steps ran; a targeted rerun is
+currently queued and is not a passing result until it reaches a terminal
+success. The CRA workflow
 now never installs dependency metadata from the pull-request checkout: it uses
 the base lock when present and falls back to the base `pyproject.toml` for old
 base refs. The analyzer source comes from the base checkout, but third-party
@@ -104,7 +107,7 @@ running release code; this is covered by release-workflow regression tests.
 
 On 2026-12-27, GitHub access was restored and the repository was rechecked.
 The remote `codex/alias-security-hardening` branch now points to
-`7e9b528795d084f3ff3ce5ef6c443e09057f0613`, and draft PR #78 targets `main`
+`87d97d68478ef26dec6854574a981fc9f6fc341b`, and draft PR #78 targets `main`
 with that same head. The nine open Dependabot PRs remain
 mergeable, but their existing check history is not a coordinated release
 signal: #77 and #76 each show eight failed/cancelled checks, #75 and #65 each
@@ -112,7 +115,8 @@ show six, and #48 shows six. PRs #74, #66, #62, and #45 currently show no
 failed or cancelled checks. The overlapping files remain CodeQL (#77/#76),
 Scorecard plus SARIF (#75/#65), and shared workflow pins (#74/#66/#62/#45);
 the local combined pin set and strict SHA tests should be reviewed as one
-candidate rather than merged piecemeal. PR #78's fresh checks are all green;
+candidate rather than merged piecemeal. PR #78's successful checks are listed
+above; its macOS Action Smoke rerun remains queued;
 no Dependabot PR was merged or closed.
 
 The active ruleset audit also exposed an unfinished P0 control. The `main`
@@ -133,7 +137,7 @@ The next major chunk should be **release governance plus external validation**.
 ImpactPrism already has a substantial technical foundation: offline scanning,
 cross-ecosystem analysis for npm/Python/Go, structured findings, SBOM and SARIF
 output, a provider-neutral Action, compatibility evidence, sanitized
-reproduction intake, and a 551-test local verification gate. The highest-value
+reproduction intake, and a 554-test local verification gate. The highest-value
 remaining work is therefore not another broad parser. It is proving that the
 existing contract is trustworthy, repeatable, easy to adopt, and responsive to
 real repository shapes.
@@ -163,8 +167,9 @@ describes the provenance model already used by the release workflow.
   evidence, and sanitized reproduction review are present.
 - CI, release, and Action dependencies are hash-locked; the CRA workflow uses
   only base-ref dependency metadata and never a PR-controlled requirements
-  file. On the current hardening head, GitHub CI, CodeQL, CRA, dependency
-  review, and Action smoke all pass, including the provider-neutral macOS jobs.
+  file. On the current hardening head, CI, CodeQL, CRA, and dependency review
+  pass; Action Smoke's provider-neutral macOS rerun remains queued and is not
+  counted as green.
 
 ### Evidence gaps to close
 
