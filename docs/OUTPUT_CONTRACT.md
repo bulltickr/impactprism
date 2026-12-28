@@ -47,6 +47,22 @@ The schemas are also regression-tested against generated outputs. They are
 documentation and validation artifacts; the normal runtime does not require
 the `jsonschema` package.
 
+## Adapter formats
+
+The Action adapters use the following externally defined format versions:
+
+- `impactprism.sarif` is SARIF `2.1.0` and is intended for code-scanning
+  consumers. Its findings and properties are derived from the canonical scan
+  report; the Action does not change the scan result semantics.
+- `bom.json` is CycloneDX `1.6`. The SBOM includes the components and
+  dependency graph produced by the selected ecosystem builder, including the
+  documented ImpactPrism component properties.
+
+These are format-version contracts, not claims that every consumer-specific
+extension is supported. A change to either format version or to the meaning of
+the ImpactPrism properties requires updated fixtures, a changelog entry, and
+an explicit migration note alongside the JSON schema-version rules above.
+
 ## Compatibility policy
 
 - The scan report currently has `schema_version: 1`.
@@ -61,6 +77,9 @@ the `jsonschema` package.
 - Older category-only scan reports remain readable by the evidence adapter.
 - A schema-version change requires a changelog entry, updated fixtures, and a
   migration note.
+- The published schema links above must remain present and loadable; removing
+  or renaming one is a breaking documentation change even when runtime output
+  is unchanged.
 
 ## Exit codes
 

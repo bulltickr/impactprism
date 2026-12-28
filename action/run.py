@@ -17,6 +17,7 @@ import json
 import hashlib
 import os
 import sys
+import uuid
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from enum import Enum
@@ -552,7 +553,18 @@ def _write_github_output(outputs):
         return
     with open(output_path, "a", encoding="utf-8") as handle:
         for name, value in outputs.items():
-            handle.write(name + "=" + str(value) + "\n")
+            value = str(value)
+            if "\n" not in value and "\r" not in value:
+                handle.write(name + "=" + value + "\n")
+                continue
+            # INPUT_* values can become paths and may legally contain a newline.
+            # Use the runner's multiline environment-file form so such a value
+            # cannot create a second output record. The random delimiter is
+            # checked against the value as required by the GitHub protocol.
+            delimiter = "impactprism-" + uuid.uuid4().hex
+            while delimiter in value:
+                delimiter = "impactprism-" + uuid.uuid4().hex
+            handle.write(f"{name}<<{delimiter}\n{value}\n{delimiter}\n")
 
 
 def _append_step_summary(markdown):

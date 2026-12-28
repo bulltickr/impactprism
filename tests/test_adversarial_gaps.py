@@ -151,6 +151,20 @@ def test_action_output_dir_cannot_escape_workspace(tmp_path, monkeypatch):
     assert not (workspace.parent / "escaped").exists()
 
 
+def test_action_github_output_uses_multiline_records_for_newline_values(tmp_path, monkeypatch):
+    action = _load_action_module()
+    output_file = tmp_path / "github-output"
+    monkeypatch.setenv("GITHUB_OUTPUT", str(output_file))
+
+    action._write_github_output({"output-dir": "safe\nINJECTED=1"})
+
+    lines = output_file.read_text(encoding="utf-8").splitlines()
+    assert lines[0].startswith("output-dir<<impactprism-")
+    delimiter = lines[0].split("<<", 1)[1]
+    assert lines[1:3] == ["safe", "INJECTED=1"]
+    assert lines[3] == delimiter
+
+
 def test_npm_workspace_object_form_not_reported_root_undeclared(tmp_path):
     (tmp_path / "package.json").write_text(
         json.dumps({"workspaces": {"packages": ["packages/*"]}, "dependencies": {}}),

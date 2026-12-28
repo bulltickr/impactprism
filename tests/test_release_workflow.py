@@ -16,6 +16,10 @@ def test_release_workflow_uses_explicit_github_release_artifacts():
     assert "on:\n  workflow_dispatch:" in raw
     assert "release-tag:" in raw
     assert "type: string" in raw
+    assert "fetch-depth: 0" in raw
+    assert '- name: Verify checkout is the requested tag' in raw
+    assert 'git rev-list -n 1 "refs/tags/$RELEASE_TAG"' in raw
+    assert 'git rev-parse HEAD' in raw
     assert "permissions:\n  contents: read" in raw
     assert "    permissions:\n      contents: write" in raw
     assert "      id-token: write" in raw
@@ -23,6 +27,8 @@ def test_release_workflow_uses_explicit_github_release_artifacts():
     assert "python -m build --no-isolation --sdist --wheel --outdir dist" in raw
     assert "python scripts/verify_release_artifacts.py dist" in raw
     assert "python scripts/checksums.py --strict dist" in raw
+    assert 'gh release upload "$RELEASE_TAG" dist/*.whl dist/*.tar.gz dist/SHA256SUMS' in raw
+    assert "SHA256SUMS" in raw
     assert "python -m pip install --no-index --no-deps --target .release-wheel dist/*.whl" in raw
     assert "benchmarks/compatibility/prepare.py" in raw
     assert "benchmarks/compatibility/run.py" in raw
@@ -50,6 +56,8 @@ def test_release_workflow_verifies_before_building_and_uploading():
     assert "GITHUB_REF_TYPE: tag" in raw[metadata:tests]
     assert "GITHUB_REF_NAME: ${{ inputs.release-tag }}" in raw[metadata:tests]
     assert "python scripts/check_release.py" in raw[metadata:tests]
+    checkout = raw.index("- name: Verify checkout is the requested tag")
+    assert checkout < metadata
     assert "python scripts/ci.py conformance" in raw[tests:build]
     assert "python scripts/ci.py correctness" in raw[tests:build]
     assert metadata < tests < build < compatibility < checksums < upload
@@ -67,7 +75,7 @@ def test_release_workflow_is_draft_first_and_refuses_published_release_mutation(
     assert "--verify-tag" in raw[prepare:upload]
     assert "isDraft" in raw[prepare:upload]
     assert "already published; immutable releases cannot be modified" in raw[prepare:upload]
-    assert 'gh release upload "$RELEASE_TAG" dist/*' in raw[upload:publish]
+    assert 'gh release upload "$RELEASE_TAG" dist/*.whl dist/*.tar.gz dist/SHA256SUMS' in raw[upload:publish]
     assert '"$RUNNER_TEMP/compatibility-result.json.sha256"' in raw[upload:publish]
     assert 'gh release edit "$RELEASE_TAG" --draft=false' in raw[publish:]
     assert prepare < upload < publish
@@ -89,15 +97,16 @@ def test_action_manifest_exposes_explicit_bootstrap_modes():
     assert "inputs.install-mode == 'managed'" in raw
     assert "inputs.install-mode == 'offline'" in raw
     assert "PIP_NO_INDEX=1" in raw
-    assert "actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0" in raw
-    assert "actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1" in raw
+    assert "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0" in raw
+    assert "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2" in raw
 
 
 def test_action_readme_tracks_pinned_public_examples():
     raw = (ROOT / "action" / "README.md").read_text(encoding="utf-8")
 
     assert "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1" in raw
-    assert "github/codeql-action/upload-sarif@ff2f1c621b7f889edc0d3c761ac2e6a3f8cdb0dd # v4" in raw
+    assert "bulltickr/impactprism@0d66d19163a2b496fc3b4bd972cce62592430e1a # v0.4.8" in raw
+    assert "github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3" in raw
 
 
 def test_action_manifest_exposes_common_scan_controls_and_safe_upload_path():
@@ -111,3 +120,28 @@ def test_action_manifest_exposes_common_scan_controls_and_safe_upload_path():
 
 def test_pypi_publishing_workflow_is_removed():
     assert not (ROOT / ".github" / "workflows" / "publish.yml").exists()
+
+
+def test_releasing_docs_record_the_current_required_pr_checks():
+    raw = (ROOT / "docs" / "RELEASING.md").read_text(encoding="utf-8")
+
+    for check in (
+        "test (3.10)",
+        "test (3.11)",
+        "test (3.12)",
+        "Final wheel smoke test",
+        "provider-neutral (ubuntu-latest)",
+        "provider-neutral (macos-latest)",
+        "provider-neutral (windows-latest)",
+        "composite-action (ubuntu-latest)",
+        "composite-action (macos-latest)",
+        "composite-action (windows-latest)",
+        "offline-bootstrap",
+        "Analyze Python",
+        "Review dependency changes",
+        "cra-check",
+    ):
+        assert f"`{check}`" in raw
+
+    assert "post-comment` job is deliberately not a merge gate" in raw
+    assert "remote rulesets are active" in raw

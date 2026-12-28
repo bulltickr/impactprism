@@ -8,7 +8,7 @@ import subprocess
 from pathlib import Path
 
 from .models import LockfilePlan, LockfilePlanResult, RemediationError
-from .patcher import compute_lockfile_patch
+from .patcher import compute_lockfile_patch, resolve_confined_mutation_path
 
 __all__ = ["LockfileUpdater", "detect_npm_manager", "resolve_npm_command"]
 
@@ -19,6 +19,11 @@ _LOCKFILE_PRECEDENCE = (
     "package-lock.json",
 )
 _PACKAGE_MANAGER_PATTERN = re.compile(r"^\s*([^@\s]+)@(\S+)\s*$")
+_UNSAFE_FALLBACK_MARKERS = (
+    '"version": "*"',
+    "h1:0000000000000000000000000000000000000000=",
+    "sha1-AAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+)
 
 
 def _fingerprint(path):
@@ -38,17 +43,17 @@ def _fingerprint(path):
 
 
 def _write_patch(patch, repo_dir) -> None:
-    repo_path = Path(repo_dir).resolve()
-    patch_path = Path(patch.path).resolve()
-    try:
-        inside_repo = os.path.commonpath((str(repo_path), str(patch_path))) == str(repo_path)
-    except ValueError:
-        inside_repo = False
-    if not inside_repo:
-        raise RemediationError(f"Patch path escapes repository: {patch.path}")
-    target = Path(patch.path)
+    target = resolve_confined_mutation_path(repo_dir, patch.path)
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(patch.after, encoding="utf-8")
+
+
+def _fallback_contains_synthetic_values(patch) -> bool:
+    """Return whether a deterministic fallback contains non-resolvable values."""
+
+    return bool(getattr(patch, "synthetic", False)) or any(
+        marker in patch.after for marker in _UNSAFE_FALLBACK_MARKERS
+    )
 
 
 def _read_package_manager(repo_dir):
@@ -269,6 +274,11 @@ class LockfileUpdater:
             )
 
         if fallback_patch is not None and _fingerprint(fallback_patch.path) == before_fingerprint:
+            if _fallback_contains_synthetic_values(fallback_patch):
+                raise RemediationError(
+                    "refusing to apply a synthetic lockfile fallback; "
+                    "rerun the package manager or review the dry-run plan"
+                )
             _write_patch(fallback_patch, repo_dir)
             return LockfilePlanResult(
                 command=command_text,

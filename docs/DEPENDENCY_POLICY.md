@@ -44,6 +44,8 @@ and explain why the write is required; the release-artifacts workflow is the
 only workflow that currently needs `contents: write`.
 
 The public composite Action and security workflow use Node24-based Action
-majors. GitHub-hosted runners satisfy this requirement; self-hosted runner
-operators should verify that their runner is new enough before adopting the
-Action in offline or private environments.
+majors. In particular, `actions/dependency-review-action` v5.0.0 requires
+Actions Runner v2.327.1 or newer; the repository workflow uses GitHub-hosted
+`ubuntu-latest`, which is the intended execution environment. Self-hosted
+runner operators must verify that minimum before adopting the workflow in
+offline or private environments.

@@ -21,8 +21,8 @@ def test_workflows_do_not_contain_registry_publishing_configuration():
 def test_codeql_has_minimal_security_permissions():
     raw = (WORKFLOWS / "codeql.yml").read_text(encoding="utf-8")
 
-    assert "github/codeql-action/init@ff2f1c621b7f889edc0d3c761ac2e6a3f8cdb0dd # v4" in raw
-    assert "github/codeql-action/analyze@ff2f1c621b7f889edc0d3c761ac2e6a3f8cdb0dd # v4" in raw
+    assert "github/codeql-action/init@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3" in raw
+    assert "github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3" in raw
     assert "languages: python" in raw
     assert "security-events: write" in raw
     assert "contents: write" not in raw
@@ -81,5 +81,5 @@ def test_action_smoke_covers_provider_neutral_and_composite_boundaries():
 def test_public_action_manifest_uses_current_pinned_runtime_majors():
     raw = (ROOT / "action" / "action.yml").read_text(encoding="utf-8")
 
-    assert "actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0" in raw
-    assert "actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1" in raw
+    assert "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0" in raw
+    assert "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2" in raw

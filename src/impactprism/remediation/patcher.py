@@ -11,7 +11,12 @@ from impactprism.go_manifest import parse_go_sum
 
 from .models import PatchSpec, PatchTarget, RemediationError
 
-__all__ = ["build_manifest_patch", "apply_manifest_patch", "compute_lockfile_patch"]
+__all__ = [
+    "build_manifest_patch",
+    "apply_manifest_patch",
+    "compute_lockfile_patch",
+    "resolve_confined_mutation_path",
+]
 
 _NPM_KINDS = (
     "dependencies",
@@ -25,6 +30,54 @@ _PLACEHOLDER_HASH = "h1:0000000000000000000000000000000000000000="
 _PLACEHOLDER_YARN_HASH = "sha1-AAAAAAAAAAAAAAAAAAAAAAAAAAA="
 _NPM_JSON_LOCKFILES = ("package-lock.json", "npm-shrinkwrap.json")
 _NPM_FAMILY_LOCKFILES = _NPM_JSON_LOCKFILES + ("yarn.lock", "pnpm-lock.yaml")
+_NPM_PACKAGE_PATTERN = re.compile(r"^(?:@[A-Za-z0-9._~-]+/)?[A-Za-z0-9._~-]+$")
+_GO_PACKAGE_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._~+/-]*$")
+
+
+def resolve_confined_mutation_path(
+    repo_dir: str | os.PathLike[str], candidate: str | os.PathLike[str]
+) -> Path:
+    """Resolve a mutation target and reject traversal or symlink components.
+
+    Mutation targets are deliberately stricter than ordinary read paths. A
+    symlinked file or parent could otherwise make an apparently repository-
+    relative write modify an outside file, including during rollback.
+    """
+
+    repo_path = Path(repo_dir).resolve()
+    raw_path = Path(candidate)
+    if not raw_path.is_absolute():
+        raw_path = repo_path / raw_path
+    lexical_path = Path(os.path.abspath(os.fspath(raw_path)))
+    resolved_path = lexical_path.resolve(strict=False)
+
+    try:
+        relative = os.path.relpath(str(lexical_path), str(repo_path))
+    except ValueError as exc:
+        raise RemediationError(f"mutation path escapes repository: {candidate}") from exc
+    if relative == os.pardir or relative.startswith(os.pardir + os.sep):
+        raise RemediationError(f"mutation path escapes repository: {candidate}")
+    if relative != ".":
+        current = repo_path
+        for component in Path(relative).parts:
+            current = current / component
+            if current.is_symlink():
+                raise RemediationError(
+                    f"mutation path contains a symlink: {candidate}"
+                )
+
+    try:
+        inside_repo = os.path.commonpath(
+            (os.path.normcase(str(repo_path)), os.path.normcase(str(resolved_path)))
+        ) == os.path.normcase(str(repo_path))
+    except ValueError:
+        inside_repo = False
+    if not inside_repo:
+        raise RemediationError(f"mutation path escapes repository: {candidate}")
+
+    if lexical_path.exists() and lexical_path.is_dir():
+        raise RemediationError(f"mutation target is a directory: {candidate}")
+    return resolved_path
 
 
 def build_manifest_patch(finding: dict, manifest, *, prefer_kind: str | None = None) -> PatchSpec | None:
@@ -38,7 +91,7 @@ def build_manifest_patch(finding: dict, manifest, *, prefer_kind: str | None = N
 
     ecosystem = str(finding.get("ecosystem", "")).lower()
     package, version = _split_package(raw_package, ecosystem)
-    if not package:
+    if not package or not _is_safe_package_name(package, ecosystem):
         return None
 
     if _is_declared(manifest, package):
@@ -52,15 +105,8 @@ def build_manifest_patch(finding: dict, manifest, *, prefer_kind: str | None = N
 
 
 def apply_manifest_patch(repo_dir: str | os.PathLike[str], patch: PatchSpec) -> Path:
-    """Apply a manifest patch after verifying that its path stays in the repository."""
-    repo_path = Path(repo_dir).resolve()
-    patch_path = patch.path.resolve()
-    try:
-        inside_repo = os.path.commonpath((str(repo_path), str(patch_path))) == str(repo_path)
-    except ValueError:
-        inside_repo = False
-    if not inside_repo:
-        raise RemediationError(f"Patch path escapes repository: {patch.path}")
+    """Apply a manifest patch after verifying strict repository confinement."""
+    patch_path = resolve_confined_mutation_path(repo_dir, patch.path)
     patch_path.write_text(patch.after, encoding="utf-8")
     return patch_path
 
@@ -196,6 +242,7 @@ def _compute_npm_lockfile_patch(
             packages[key] = entry
         if not isinstance(entry, dict):
             return None
+        synthetic = not patch.version or patch.version == "*"
         entry["version"] = patch.version or _PLACEHOLDER_VERSION
         dependencies = data.get("dependencies")
         if isinstance(dependencies, dict):
@@ -212,6 +259,7 @@ def _compute_npm_lockfile_patch(
         package=package,
         version=patch.version or _PLACEHOLDER_VERSION,
         kind=patch.kind,
+        synthetic=synthetic,
     )
 
 
@@ -242,6 +290,7 @@ def _compute_yarn_lockfile_patch(repo_path: Path, patch: PatchSpec) -> PatchSpec
         package=patch.package,
         version=version,
         kind=patch.kind,
+        synthetic=True,
     )
 
 
@@ -296,6 +345,7 @@ def _compute_pnpm_lockfile_patch(repo_path: Path, patch: PatchSpec) -> PatchSpec
         package=patch.package,
         version=version,
         kind=patch.kind,
+        synthetic=True,
     )
 
 
@@ -406,6 +456,7 @@ def _compute_go_sum_patch(repo_path: Path, patch: PatchSpec) -> PatchSpec | None
         package=patch.package,
         version=version,
         kind=patch.kind,
+        synthetic=True,
     )
 
 
@@ -418,6 +469,22 @@ def _is_declared(manifest, package: str) -> bool:
         return True
     dependency_names = getattr(manifest, "dependency_names", None)
     return callable(dependency_names) and package in dependency_names()
+
+
+def _is_safe_package_name(package: str, ecosystem: str) -> bool:
+    """Reject control characters and path-like names before text generation."""
+
+    if any(ord(character) < 32 or ord(character) == 127 for character in package):
+        return False
+    if package != package.strip() or "\\" in package:
+        return False
+    if ecosystem == "npm":
+        return bool(_NPM_PACKAGE_PATTERN.fullmatch(package))
+    if ecosystem == "go":
+        return bool(_GO_PACKAGE_PATTERN.fullmatch(package)) and all(
+            part not in {"", ".", ".."} for part in package.split("/")
+        )
+    return False
 
 
 def _finding_type(value) -> str:

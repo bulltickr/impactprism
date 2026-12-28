@@ -12,7 +12,7 @@ jobs:
     outputs:
       exit_code: ${{ steps.analyze.outputs.exit_code }}
     steps:
-      - name: Checkout trusted base ref
+      - name: Checkout base ref for scanner
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.base.sha }}
@@ -26,16 +26,37 @@ jobs:
           persist-credentials: false
           path: pr
 
+      - name: Reject pull request symlinks
+        working-directory: pr
+        run: |
+          # A PR-controlled symlink could make the scanner read the adjacent
+          # base checkout or other runner files and contaminate the evidence.
+          if find . -type l -print -quit | grep -q .; then
+            echo "::error::pull request checkout contains a symlink"
+            exit 1
+          fi
+
       - name: Set up Python
-        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
 
-      - name: Install trusted scanner
+      - name: Install scanner from base metadata (not the PR)
         working-directory: scanner
-        run: python -m pip install -e .
+        run: |
+          # Never install dependency metadata from the pull-request checkout.
+          # A hash-locked file can still add a new package, whose install or
+          # import code could alter the report before the analyzer runs. Use
+          # the base checkout's lock when it exists; older base refs predate
+          # that lock, so resolve only the base pyproject dependencies there.
+          if test -f .github/requirements-ci.txt; then
+            python -m pip install --require-hashes -r .github/requirements-ci.txt
+          else
+            python -m pip install .
+          fi
+          python -m pip install --no-deps -e .
 
-      - name: Run analyzer from trusted scanner
+      - name: Run analyzer from base scanner checkout
         id: analyze
         working-directory: scanner
         run: |
@@ -82,7 +103,7 @@ jobs:
 
       - name: Upload bounded evidence
         if: steps.analyze.outputs.exit_code != '2'
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: cra-evidence
           path: scanner/evidence.md
@@ -102,13 +123,13 @@ jobs:
       pull-requests: write
     steps:
       - name: Download bounded evidence
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: cra-evidence
           path: evidence
 
       - name: Post evidence summary comment
-        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
             const fs = require('fs');

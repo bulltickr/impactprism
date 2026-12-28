@@ -32,6 +32,7 @@ The commands are intentionally separated:
 
 | Command | Contract |
 |---|---|
+| `python scripts/ci.py syntax` | Compile checked-in `src`, `action`, and `scripts` Python entry points without executing them |
 | `python scripts/ci.py test` | Full pytest suite |
 | `python scripts/ci.py conformance` | Local output-conformance fixtures |
 | `python scripts/ci.py correctness` | Governed correctness fixtures |
@@ -39,7 +40,7 @@ The commands are intentionally separated:
 | `python scripts/ci.py validate-demos` | All public npm, Python, and Go demo scans, including the intentional finding case |
 | `python scripts/ci.py action-smoke` | Provider-neutral Action runner contract: clean, finding, scanner-error, output validation, and workspace containment |
 | `python scripts/ci.py validate-ci-examples` | Static validation of the checked-in GitLab, Azure, Jenkins, and self-hosted examples |
-| `python scripts/ci.py verify` | Test, conformance, correctness, CLI smoke, Action smoke, and CI-example validation |
+| `python scripts/ci.py verify` | Syntax check, test, conformance, correctness, CLI smoke, Action smoke, and CI-example validation |
 | `python scripts/ci.py build` | Build source and wheel distributions |
 
 The examples are templates, not hosted-provider validation. A provider's

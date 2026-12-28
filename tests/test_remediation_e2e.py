@@ -1,12 +1,17 @@
-import subprocess
 import importlib
+import os
+import subprocess
 from pathlib import Path
 
 import pytest
 
 from impactprism.drift import FindingType, classifier
 from impactprism.remediation import patcher
-from impactprism.remediation.models import RemediationError
+from impactprism.remediation.models import (
+    LockfilePlanResult,
+    RemediationError,
+    VerificationResult,
+)
 from impactprism.remediation.remediate import remediate
 
 
@@ -178,6 +183,122 @@ def test_remediate_dry_run_mutates_nothing(npm_fixture_repo):
     assert after_files == before_files
 
 
+def test_remediate_rejects_stale_finding_package_before_mutation(npm_fixture_repo):
+    finding = _finding(npm_fixture_repo, "npm", "missingpkg").as_dict()
+    finding["package"] = "no-longer-present"
+    before_manifest = (npm_fixture_repo / "package.json").read_bytes()
+
+    with pytest.raises(RemediationError, match="not present in the current repository scan"):
+        remediate(
+            finding,
+            str(npm_fixture_repo),
+            ecosystem="npm",
+            update_lockfile=False,
+            verify=False,
+            dry_run=False,
+        )
+
+    assert (npm_fixture_repo / "package.json").read_bytes() == before_manifest
+
+
+def test_apply_rejects_symlinked_manifest_before_mutation(npm_fixture_repo, tmp_path):
+    finding = _finding(npm_fixture_repo, "npm", "missingpkg")
+    manifest_path = npm_fixture_repo / "package.json"
+    outside = tmp_path / "outside-package.json"
+    original = manifest_path.read_bytes()
+    outside.write_bytes(original)
+    manifest_path.unlink()
+    try:
+        os.symlink(outside, manifest_path)
+    except OSError:
+        pytest.skip("symlinks not available")
+
+    with pytest.raises(RemediationError, match="symlink"):
+        remediate(
+            finding.as_dict(),
+            str(npm_fixture_repo),
+            ecosystem="npm",
+            update_lockfile=False,
+            verify=False,
+            dry_run=False,
+        )
+
+    assert outside.read_bytes() == original
+
+
+def test_apply_rejects_symlinked_root_lockfile_before_mutation(npm_fixture_repo, tmp_path):
+    finding = _finding(npm_fixture_repo, "npm", "missingpkg")
+    lockfile_path = npm_fixture_repo / "package-lock.json"
+    outside = tmp_path / "outside-lockfile.json"
+    original = lockfile_path.read_bytes()
+    outside.write_bytes(original)
+    lockfile_path.unlink()
+    try:
+        os.symlink(outside, lockfile_path)
+    except OSError:
+        pytest.skip("symlinks not available")
+
+    with pytest.raises(RemediationError, match="symlink"):
+        remediate(
+            finding.as_dict(),
+            str(npm_fixture_repo),
+            ecosystem="npm",
+            update_lockfile=True,
+            verify=False,
+            dry_run=False,
+        )
+
+    assert outside.read_bytes() == original
+
+
+def test_rollback_failure_reports_original_and_rollback_errors(
+    npm_fixture_repo, tmp_path, monkeypatch
+):
+    finding = _finding(npm_fixture_repo, "npm", "missingpkg")
+    lockfile_path = npm_fixture_repo / "package-lock.json"
+    outside = tmp_path / "outside-lockfile.json"
+    original = lockfile_path.read_bytes()
+    outside.write_bytes(original)
+    remediation_module = importlib.import_module("impactprism.remediation.remediate")
+
+    def fail_after_symlink(_updater, repo_dir, _ecosystem, *, patch=None):
+        path = Path(repo_dir) / "package-lock.json"
+        path.unlink()
+        os.symlink(outside, path)
+        raise RemediationError("simulated apply failure")
+
+    monkeypatch.setattr(remediation_module.LockfileUpdater, "run", fail_after_symlink)
+
+    with pytest.raises(RemediationError, match="simulated apply failure; rollback failed"):
+        remediate(
+            finding.as_dict(),
+            str(npm_fixture_repo),
+            ecosystem="npm",
+            update_lockfile=True,
+            verify=False,
+            dry_run=False,
+        )
+
+    assert outside.read_bytes() == original
+
+
+def test_apply_without_verification_is_explicitly_unverified(npm_fixture_repo):
+    finding = _finding(npm_fixture_repo, "npm", "missingpkg")
+
+    plan = remediate(
+        finding.as_dict(),
+        str(npm_fixture_repo),
+        ecosystem="npm",
+        update_lockfile=False,
+        verify=False,
+        dry_run=False,
+    )
+
+    assert plan.proposed_only is False
+    assert plan.verification is None
+    assert plan.manifest_patch is not None
+
+
 def test_apply_failure_rolls_back_manifest_and_lockfiles(npm_fixture_repo, monkeypatch):
     finding = _finding(npm_fixture_repo, "npm", "missingpkg")
     before_files = {
@@ -212,6 +333,84 @@ def test_apply_failure_rolls_back_manifest_and_lockfiles(npm_fixture_repo, monke
         if path.is_file()
     }
     assert after_files == before_files
+
+
+def test_failed_apply_verification_rolls_back_manifest(npm_fixture_repo, monkeypatch):
+    finding = _finding(npm_fixture_repo, "npm", "missingpkg")
+    before_manifest = (npm_fixture_repo / "package.json").read_bytes()
+    remediation_module = importlib.import_module("impactprism.remediation.remediate")
+
+    monkeypatch.setattr(
+        remediation_module,
+        "verify_remediation",
+        lambda *args, **kwargs: VerificationResult(
+            resolved=False,
+            finding_type=finding.finding_type.name,
+            package=finding.package,
+            scan_before=[],
+            scan_after=[],
+            remaining=[finding.as_dict()],
+        ),
+    )
+
+    with pytest.raises(RemediationError, match="verification"):
+        remediate(
+            finding.as_dict(),
+            str(npm_fixture_repo),
+            ecosystem="npm",
+            dry_run=False,
+            update_lockfile=False,
+            verify=True,
+        )
+
+    assert (npm_fixture_repo / "package.json").read_bytes() == before_manifest
+
+
+def test_failed_apply_verification_rolls_back_manifest_and_root_lockfile(
+    npm_fixture_repo, monkeypatch
+):
+    finding = _finding(npm_fixture_repo, "npm", "missingpkg")
+    manifest_path = npm_fixture_repo / "package.json"
+    lockfile_path = npm_fixture_repo / "package-lock.json"
+    before_manifest = manifest_path.read_bytes()
+    before_lockfile = lockfile_path.read_bytes()
+    remediation_module = importlib.import_module("impactprism.remediation.remediate")
+
+    def simulate_lockfile_update(_updater, repo_dir, _ecosystem, *, patch=None):
+        path = Path(repo_dir) / "package-lock.json"
+        path.write_text('{"simulated": true}\n', encoding="utf-8")
+        return LockfilePlanResult(
+            command="npm install --simulated",
+            patched=True,
+            applied=patch,
+        )
+
+    monkeypatch.setattr(remediation_module.LockfileUpdater, "run", simulate_lockfile_update)
+    monkeypatch.setattr(
+        remediation_module,
+        "verify_remediation",
+        lambda *args, **kwargs: VerificationResult(
+            resolved=False,
+            finding_type=finding.finding_type.name,
+            package=finding.package,
+            scan_before=[],
+            scan_after=[],
+            remaining=[finding.as_dict()],
+        ),
+    )
+
+    with pytest.raises(RemediationError, match="verification"):
+        remediate(
+            finding.as_dict(),
+            str(npm_fixture_repo),
+            ecosystem="npm",
+            dry_run=False,
+            update_lockfile=True,
+            verify=True,
+        )
+
+    assert manifest_path.read_bytes() == before_manifest
+    assert lockfile_path.read_bytes() == before_lockfile
 
 
 def test_remediate_unknown_finding_type_raises(npm_fixture_repo):

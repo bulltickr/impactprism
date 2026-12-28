@@ -95,6 +95,47 @@ python scripts/ci.py build
 The scanner itself remains the source of truth; the GitHub Action is an adapter
 that adds workflow outputs such as SARIF and artifact upload.
 
+### Self-hosted and boundary checklist
+
+Before copying the workflow to a self-hosted runner, run `impactprism doctor .`
+and confirm Python `3.10+`, the declared package artifacts, and the required
+manifest are available. The supported scan ecosystems are npm, Python, and Go;
+an absent lockfile is reported as context (`MISSING_LOCKFILE`), not silently
+treated as a clean dependency state. A malformed supported manifest produces a
+scanner diagnostic and exit code `2`.
+
+Managed Action bootstrap may need package-index access to install Python
+dependencies. Use the Action's `offline` installation mode with a pre-staged
+wheelhouse when the runner cannot reach an index. Analysis itself remains
+offline after dependencies are available. The Node24-based Dependency Review
+Action requires Actions Runner `v2.327.1+`; GitHub-hosted `ubuntu-latest` is
+the repository's reference runner. See [CI portability](CI_PORTABILITY.md) and
+the [dependency policy](DEPENDENCY_POLICY.md) before enabling a private runner.
+
+### Consuming results in automation
+
+Use the exit code as the first CI signal: `0` means no supported findings,
+`1` means findings were emitted, and `2` means the repository could not be
+scanned or a scanner diagnostic made the result unavailable. These codes are
+signals about the supported checks, not certification or compliance results.
+
+For a machine consumer, keep the canonical report and evidence pack as files
+and optionally mirror the report to stdout:
+
+```bash
+impactprism scan . \
+  --report impactprism-reports/report.json \
+  --evidence impactprism-reports/evidence.json \
+  --json > impactprism-reports/stdout.json
+```
+
+Consumers should read `finding_id`, `finding_type`, package, locations,
+`counts`, `scope`, and `policy` from the report. The stable schemas and
+compatibility rules are in [Output contract](OUTPUT_CONTRACT.md). SARIF is an
+Action output for code-scanning integrations; use the pinned example in
+[`action/README.md`](../action/README.md) when GitHub Code Scanning ingestion
+is required.
+
 ## 6. If the result looks wrong
 
 Do not paste a private repository or complete proprietary lockfile into an

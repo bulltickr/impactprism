@@ -374,6 +374,98 @@ def test_offline_fallback_writes_lockfile(tmp_path, monkeypatch):
     assert lock_path.read_text(encoding="utf-8") == patch.after
 
 
+def test_synthetic_fallback_is_not_applied(tmp_path, monkeypatch):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    lock_path = repo / "yarn.lock"
+    lock_path.write_text("# yarn lockfile v1\n", encoding="utf-8")
+    patch = PatchSpec(
+        path=lock_path,
+        target=PatchTarget.LOCKFILE,
+        after=(
+            '# yarn lockfile v1\n\n'
+            '"leftpad@1.3.0":\n'
+            '  version "1.3.0"\n'
+            '  integrity sha1-AAAAAAAAAAAAAAAAAAAAAAAAAAA=\n'
+        ),
+        before=lock_path.read_text(encoding="utf-8"),
+        package="leftpad",
+        version="1.3.0",
+        kind="dependencies",
+    )
+
+    monkeypatch.setattr(
+        lockfile_module,
+        "compute_lockfile_patch",
+        lambda repo_dir, patch_arg, ecosystem=None, lockfile=None: patch,
+    )
+    monkeypatch.setattr(subprocess, "run", lambda *args, **kwargs: completed(0))
+
+    with pytest.raises(RemediationError, match="synthetic lockfile fallback"):
+        LockfileUpdater().run(str(repo), "npm", patch=patch)
+
+    assert lock_path.read_text(encoding="utf-8") == patch.before
+
+
+def test_empty_version_fallback_is_marked_and_refused(tmp_path, monkeypatch):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / "package-lock.json").write_text("{}", encoding="utf-8")
+    patch = PatchSpec(
+        path=repo / "package.json",
+        target=PatchTarget.MANIFEST,
+        after="{}\n",
+        package="leftpad",
+        version="",
+        kind="dependencies",
+    )
+    fallback = lockfile_module.compute_lockfile_patch(
+        repo, patch, ecosystem="npm", lockfile="package-lock.json"
+    )
+    assert fallback is not None
+    assert fallback.synthetic is True
+
+    monkeypatch.setattr(
+        subprocess, "run", lambda *args, **kwargs: completed(0)
+    )
+    with pytest.raises(RemediationError, match="synthetic lockfile fallback"):
+        LockfileUpdater().run(str(repo), "npm", patch=patch)
+
+
+def test_resolved_npm_fallback_remains_applicable(tmp_path, monkeypatch):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    lock_path = repo / "package-lock.json"
+    lock_path.write_text('{"lockfileVersion": 3, "packages": {}}', encoding="utf-8")
+    patch = PatchSpec(
+        path=repo / "package.json",
+        target=PatchTarget.MANIFEST,
+        after="{}\n",
+        package="leftpad",
+        version="1.3.0",
+        kind="dependencies",
+    )
+    monkeypatch.setattr(
+        subprocess, "run", lambda *args, **kwargs: completed(0)
+    )
+
+    result = LockfileUpdater().run(str(repo), "npm", patch=patch)
+
+    assert result.applied is not None
+    assert result.applied.synthetic is False
+    assert '"version": "1.3.0"' in lock_path.read_text(encoding="utf-8")
+
+
+def test_timeout_is_reported_as_remediation_error(tmp_path, monkeypatch):
+    def timeout(*args, **kwargs):
+        raise subprocess.TimeoutExpired(["npm", "install"], 1)
+
+    monkeypatch.setattr(subprocess, "run", timeout)
+
+    with pytest.raises(RemediationError, match="timed out"):
+        LockfileUpdater(timeout_seconds=1).run(str(tmp_path), "npm")
+
+
 def test_modified_lockfile_skips_fallback(tmp_path, monkeypatch):
     repo = tmp_path / "repo"
     repo.mkdir()

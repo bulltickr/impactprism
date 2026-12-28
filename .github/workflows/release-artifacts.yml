@@ -27,10 +27,24 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.release-tag }}
+          fetch-depth: 0
           persist-credentials: false
 
+      - name: Verify checkout is the requested tag
+        env:
+          RELEASE_TAG: ${{ inputs.release-tag }}
+        run: |
+          tag_commit="$(git rev-list -n 1 "refs/tags/$RELEASE_TAG")"
+          checkout_commit="$(git rev-parse HEAD)"
+          if [ -z "$tag_commit" ] || [ "$tag_commit" != "$checkout_commit" ]; then
+            echo "Checked out commit does not match $RELEASE_TAG" >&2
+            echo "tag=$tag_commit checkout=$checkout_commit" >&2
+            exit 1
+          fi
+          echo "Verified $RELEASE_TAG at $checkout_commit"
+
       - name: Set up Python
-        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
@@ -43,8 +57,8 @@ jobs:
 
       - name: Install build and test tools
         run: |
-          python -m pip install --upgrade pip build "setuptools>=77"
-          python -m pip install -e .[test]
+          python -m pip install --require-hashes -r .github/requirements-ci.txt
+          python -m pip install --no-deps -e .
 
       - name: Run release tests
         run: |
@@ -115,7 +129,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.release-tag }}
         run: >-
-          gh release upload "$RELEASE_TAG" dist/*
+          gh release upload "$RELEASE_TAG" dist/*.whl dist/*.tar.gz dist/SHA256SUMS
           "$RUNNER_TEMP/compatibility-result.json"
           "$RUNNER_TEMP/compatibility-result.json.sha256"
 

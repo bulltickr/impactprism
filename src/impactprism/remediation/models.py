@@ -35,6 +35,7 @@ class PatchSpec:
     package: str = ""
     version: str = ""
     kind: str = ""
+    synthetic: bool = False
 
     def as_dict(self) -> dict:
         return {
@@ -45,6 +46,7 @@ class PatchSpec:
             "package": self.package,
             "version": self.version,
             "kind": self.kind,
+            "synthetic": self.synthetic,
         }
 
 
